@@ -2,6 +2,7 @@
 // Endpoints switched on in ADVISER_MOCKS (devFlags.ts) return dummy data instead.
 import Constants from "expo-constants";
 import {
+  AdviserAccountsSummary,
   AdviserBadgeCounts,
   AdviserInvestmentOverview,
   AdviserJobSummary,
@@ -67,6 +68,21 @@ export const getAdviserInvestmentOverview = (
   authToken: string
 ): Promise<AdviserInvestmentOverview | null> =>
   getJson("/AdviserDashboard/InvestmentOverview", authToken);
+
+// Every account in the practice, with filter counts and each account's lastViewedAt
+export const getAdviserAccounts = (
+  authToken: string
+): Promise<AdviserAccountsSummary | null> =>
+  getJson("/AdviserDashboard/AccountsSummary", authToken);
+
+// Records that the adviser opened this account, for Recently viewed. The server answers
+// true or false; a failure is only logged, since it mustn't stop the account opening.
+export const markAccountViewed = async (authToken: string, accountId: string) => {
+  const path = `/AdviserDashboard/ViewAccount/${encodeURIComponent(accountId)}`;
+  // getJson already logs a failed request
+  const recorded = await getJson<boolean>(path, authToken);
+  if (recorded === false) console.warn(`GET ${path} returned false`);
+};
 
 export const getAdviserBadgeCounts = (
   authToken: string
