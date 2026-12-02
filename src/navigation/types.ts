@@ -75,6 +75,12 @@ export type DrawerParamListOther = {
   Inbox: undefined;
 };
 
+export type AdviserJobsStackParamList = {
+  AdviserJobList: undefined;
+  // taskName shows in the header while the job loads
+  AdviserJobDetail: { jobId: string; taskName?: string };
+};
+
 export type DrawerParamListAdviser = {
   MainTabs: undefined;
 };
@@ -757,3 +763,53 @@ export type ViewingClient = Pick<
   AdviserAccount,
   "accountId" | "accountName" | "accountType" | "clientNames"
 >;
+
+// ---- Adviser jobs (response shapes from the AdviserJobs endpoints) ----
+
+export type JobPriority = "High" | "Medium" | "Low";
+
+export interface JobPerson {
+  userId: string;
+  name: string;
+  organisation: string | null;
+}
+
+export interface AdviserJob {
+  jobId: string;
+  taskNo: string;
+  taskName: string;
+  accountId: string;
+  accountName: string;
+  // Picks the client layout for "View portfolio"
+  accountType: string | null;
+  priority: JobPriority;
+  startDate: string | null;
+  dueDate: string | null;
+  // From the server, so the app doesn't depend on the device clock
+  isOverdue: boolean;
+  assignedTo: JobPerson | null;
+  // Optional until the backend adds comments; missing means none
+  commentCount?: number;
+}
+
+// Every open job in the practice; the app filters by priority locally
+export interface AdviserJobList {
+  practiceName: string | null;
+  openCount: number;
+  items: AdviserJob[];
+}
+
+export interface AdviserJobComment {
+  commentId: string;
+  author: JobPerson;
+  createdAt: string;
+  text: string;
+  isMine: boolean;
+}
+
+export interface AdviserJobDetail extends Omit<AdviserJob, "commentCount"> {
+  practiceName: string | null;
+  description: string | null;
+  // Oldest first. Optional until the backend adds comments; missing means none
+  comments?: AdviserJobComment[];
+}

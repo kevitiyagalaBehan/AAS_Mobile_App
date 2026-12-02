@@ -1,0 +1,359 @@
+{
+  "11150": {
+    "jobId": "11150",
+    "taskNo": "TN011150",
+    "taskName": "Transfer SMSF",
+    "accountId": "2001",
+    "accountName": "Kingsley Family Super Fund",
+    "accountType": "SMSF",
+    "priority": "High",
+    "startDate": "2026-11-06",
+    "dueDate": "2026-12-10",
+    "isOverdue": false,
+    "assignedTo": {
+      "userId": "u-77",
+      "name": "Sam Lee",
+      "organisation": "AAS"
+    },
+    "description": "Transfer administration of the fund to AAS from the previous administrator.",
+    "practiceName": "Harbour Financial Planning",
+    "comments": [
+      {
+        "commentId": "c-11150-1",
+        "author": {
+          "userId": "u-77",
+          "name": "Sam Lee",
+          "organisation": "AAS"
+        },
+        "createdAt": "2026-11-07T10:22:00+11:00",
+        "text": "Requested rollover forms from the previous administrator.",
+        "isMine": false
+      },
+      {
+        "commentId": "c-11150-2",
+        "author": {
+          "userId": "u-12",
+          "name": "Michael Brown",
+          "organisation": "Harbour Financial Planning"
+        },
+        "createdAt": "2026-11-12T15:40:00+11:00",
+        "text": "Client has signed the forms, uploading now.",
+        "isMine": true
+      }
+    ]
+  },
+  "11151": {
+    "jobId": "11151",
+    "taskNo": "TN011151",
+    "taskName": "Transfer SMSF",
+    "accountId": "2002",
+    "accountName": "Marlow Superannuation Fund",
+    "accountType": "SMSF",
+    "priority": "Medium",
+    "startDate": "2026-10-20",
+    "dueDate": "2026-11-27",
+    "isOverdue": true,
+    "assignedTo": {
+      "userId": "u-77",
+      "name": "Sam Lee",
+      "organisation": "AAS"
+    },
+    "description": "Transfer administration of the fund to AAS.",
+    "practiceName": "Harbour Financial Planning",
+    "comments": [
+      {
+        "commentId": "c-11151-1",
+        "author": {
+          "userId": "u-77",
+          "name": "Sam Lee",
+          "organisation": "AAS"
+        },
+        "createdAt": "2026-10-28T09:05:00+11:00",
+        "text": "Still waiting on the last two bank statements from the client.",
+        "isMine": false
+      }
+    ]
+  },
+  "11152": {
+    "jobId": "11152",
+    "taskNo": "TN011152",
+    "taskName": "Pension commencement",
+    "accountId": "2003",
+    "accountName": "Anderson Retirement Fund",
+    "accountType": "SMSF",
+    "priority": "High",
+    "startDate": "2026-11-18",
+    "dueDate": "2026-11-30",
+    "isOverdue": true,
+    "assignedTo": {
+      "userId": "u-81",
+      "name": "Priya Nair",
+      "organisation": "AAS"
+    },
+    "description": "Start an account-based pension for Paul Anderson from 1 December 2026.",
+    "practiceName": "Harbour Financial Planning",
+    "comments": [
+      {
+        "commentId": "c-11152-1",
+        "author": {
+          "userId": "u-81",
+          "name": "Priya Nair",
+          "organisation": "AAS"
+        },
+        "createdAt": "2026-11-19T11:30:00+11:00",
+        "text": "Need the member's TFN declaration and pension election form.",
+        "isMine": false
+      },
+      {
+        "commentId": "c-11152-2",
+        "author": {
+          "userId": "u-12",
+          "name": "Michael Brown",
+          "organisation": "Harbour Financial Planning"
+        },
+        "createdAt": "2026-11-20T08:50:00+11:00",
+        "text": "Forms requested from Paul, expect them early next week.",
+        "isMine": true
+      },
+      {
+        "commentId": "c-11152-3",
+        "author": {
+          "userId": "u-81",
+          "name": "Priya Nair",
+          "organisation": "AAS"
+        },
+        "createdAt": "2026-11-28T14:10:00+11:00",
+        "text": "Following up: still missing the pension election form.",
+        "isMine": false
+      }
+    ]
+  },
+  "11153": {
+    "jobId": "11153",
+    "taskNo": "TN011153",
+    "taskName": "Change of trustee",
+    "accountId": "2004",
+    "accountName": "Dawson Family Trust",
+    "accountType": "Trust",
+    "priority": "Medium",
+    "startDate": "2026-11-24",
+    "dueDate": "2026-12-15",
+    "isOverdue": false,
+    "assignedTo": {
+      "userId": "u-81",
+      "name": "Priya Nair",
+      "organisation": "AAS"
+    },
+    "description": "Replace the individual trustees with a corporate trustee.",
+    "practiceName": "Harbour Financial Planning",
+    "comments": []
+  },
+  "11154": {
+    "jobId": "11154",
+    "taskNo": "TN011154",
+    "taskName": "Investment strategy review",
+    "accountId": "2005",
+    "accountName": "Blue Gum Super Fund",
+    "accountType": "SMSF",
+    "priority": "Low",
+    "startDate": "2026-11-25",
+    "dueDate": "2027-01-31",
+    "isOverdue": false,
+    "assignedTo": {
+      "userId": "u-77",
+      "name": "Sam Lee",
+      "organisation": "AAS"
+    },
+    "description": "Annual review of the fund's investment strategy, including insurance for members.",
+    "practiceName": "Harbour Financial Planning",
+    "comments": []
+  },
+  "11155": {
+    "jobId": "11155",
+    "taskNo": "TN011155",
+    "taskName": "Rollover in",
+    "accountId": "2006",
+    "accountName": "Harbourside Super Fund",
+    "accountType": "SMSF",
+    "priority": "Medium",
+    "startDate": "2026-11-26",
+    "dueDate": "2026-12-12",
+    "isOverdue": false,
+    "assignedTo": {
+      "userId": "u-77",
+      "name": "Sam Lee",
+      "organisation": "AAS"
+    },
+    "description": "Roll over Sarah Patel's balance from her retail fund.",
+    "practiceName": "Harbour Financial Planning",
+    "comments": [
+      {
+        "commentId": "c-11155-1",
+        "author": {
+          "userId": "u-77",
+          "name": "Sam Lee",
+          "organisation": "AAS"
+        },
+        "createdAt": "2026-11-27T16:00:00+11:00",
+        "text": "Rollover initiated through SuperStream.",
+        "isMine": false
+      }
+    ]
+  },
+  "11156": {
+    "jobId": "11156",
+    "taskNo": "TN011156",
+    "taskName": "Contribution split",
+    "accountId": "2007",
+    "accountName": "Lee Superannuation Fund",
+    "accountType": "SMSF",
+    "priority": "Low",
+    "startDate": "2026-11-28",
+    "dueDate": "2026-12-20",
+    "isOverdue": false,
+    "assignedTo": {
+      "userId": "u-81",
+      "name": "Priya Nair",
+      "organisation": "AAS"
+    },
+    "description": "Split 2025/26 concessional contributions from Daniel to Grace.",
+    "practiceName": "Harbour Financial Planning",
+    "comments": []
+  },
+  "11157": {
+    "jobId": "11157",
+    "taskNo": "TN011157",
+    "taskName": "Lump sum withdrawal",
+    "accountId": "2008",
+    "accountName": "Parker Super Fund",
+    "accountType": "SMSF",
+    "priority": "High",
+    "startDate": "2026-12-01",
+    "dueDate": "2026-12-05",
+    "isOverdue": false,
+    "assignedTo": {
+      "userId": "u-77",
+      "name": "Sam Lee",
+      "organisation": "AAS"
+    },
+    "description": "Pay a $40,000 lump sum to James Parker, who has met a condition of release.",
+    "practiceName": "Harbour Financial Planning",
+    "comments": [
+      {
+        "commentId": "c-11157-1",
+        "author": {
+          "userId": "u-12",
+          "name": "Michael Brown",
+          "organisation": "Harbour Financial Planning"
+        },
+        "createdAt": "2026-12-01T10:15:00+11:00",
+        "text": "Client wants the payment before Christmas if possible.",
+        "isMine": true
+      }
+    ]
+  },
+  "11158": {
+    "jobId": "11158",
+    "taskNo": "TN011158",
+    "taskName": "BAS lodgement",
+    "accountId": "2009",
+    "accountName": "Ridgeway Pty Ltd",
+    "accountType": "Company",
+    "priority": "Medium",
+    "startDate": "2026-11-15",
+    "dueDate": "2026-11-28",
+    "isOverdue": true,
+    "assignedTo": {
+      "userId": "u-81",
+      "name": "Priya Nair",
+      "organisation": "AAS"
+    },
+    "description": "Prepare and lodge the September quarter BAS.",
+    "practiceName": "Harbour Financial Planning",
+    "comments": []
+  },
+  "11159": {
+    "jobId": "11159",
+    "taskNo": "TN011159",
+    "taskName": "Wind up fund",
+    "accountId": "2010",
+    "accountName": "Wattle Grove Super Fund",
+    "accountType": "SMSF",
+    "priority": "Low",
+    "startDate": "2026-10-01",
+    "dueDate": "2027-03-31",
+    "isOverdue": false,
+    "assignedTo": {
+      "userId": "u-77",
+      "name": "Sam Lee",
+      "organisation": "AAS"
+    },
+    "description": "Close the fund after both members roll out to a retail fund.",
+    "practiceName": "Harbour Financial Planning",
+    "comments": [
+      {
+        "commentId": "c-11159-1",
+        "author": {
+          "userId": "u-77",
+          "name": "Sam Lee",
+          "organisation": "AAS"
+        },
+        "createdAt": "2026-10-03T13:20:00+10:00",
+        "text": "Final audit booked once the rollovers settle.",
+        "isMine": false
+      }
+    ]
+  },
+  "11160": {
+    "jobId": "11160",
+    "taskNo": "TN011160",
+    "taskName": "New fund setup",
+    "accountId": "2011",
+    "accountName": "Quinn Family Trust",
+    "accountType": "Trust",
+    "priority": "Medium",
+    "startDate": "2026-11-30",
+    "dueDate": "2026-12-18",
+    "isOverdue": false,
+    "assignedTo": {
+      "userId": "u-81",
+      "name": "Priya Nair",
+      "organisation": "AAS"
+    },
+    "description": "Set up a new SMSF for Liam Quinn with a corporate trustee.",
+    "practiceName": "Harbour Financial Planning",
+    "comments": []
+  },
+  "11161": {
+    "jobId": "11161",
+    "taskNo": "TN011161",
+    "taskName": "Audit queries",
+    "accountId": "2012",
+    "accountName": "Coastal Wealth Super Fund",
+    "accountType": "SMSF",
+    "priority": "High",
+    "startDate": "2026-11-20",
+    "dueDate": "2026-12-03",
+    "isOverdue": false,
+    "assignedTo": {
+      "userId": "u-77",
+      "name": "Sam Lee",
+      "organisation": "AAS"
+    },
+    "description": "Answer the auditor's queries on the 2025/26 accounts.",
+    "practiceName": "Harbour Financial Planning",
+    "comments": [
+      {
+        "commentId": "c-11161-1",
+        "author": {
+          "userId": "u-77",
+          "name": "Sam Lee",
+          "organisation": "AAS"
+        },
+        "createdAt": "2026-11-21T09:45:00+11:00",
+        "text": "Auditor wants the property valuation for 30 June.",
+        "isMine": false
+      }
+    ]
+  }
+}

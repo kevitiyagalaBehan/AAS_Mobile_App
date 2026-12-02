@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AdviserHomeScreen from "../screens/AdviserHomeScreen";
 import AdviserAccountsScreen from "../screens/AdviserAccountsScreen";
 import AdviserComingSoonScreen from "../screens/AdviserComingSoonScreen";
+import AdviserJobsStackNavigator from "./AdviserJobsStackNavigator";
 import { useAdviserBadges } from "../context/AdviserBadgeContext";
 import { BottomTabParamListAdviser } from "./types";
 import { colors } from "../theme/colors";
@@ -60,7 +61,7 @@ export default function BottomTabAdviser() {
       />
       <Tab.Screen
         name="AdviserJobs"
-        component={AdviserComingSoonScreen}
+        component={AdviserJobsStackNavigator}
         options={{ tabBarLabel: "Jobs", tabBarIcon: tabIcon("briefcase") }}
       />
       <Tab.Screen

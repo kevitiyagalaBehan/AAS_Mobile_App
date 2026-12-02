@@ -1,0 +1,222 @@
+{
+  "practiceName": "Harbour Financial Planning",
+  "openCount": 12,
+  "items": [
+    {
+      "jobId": "11150",
+      "taskNo": "TN011150",
+      "taskName": "Transfer SMSF",
+      "accountId": "2001",
+      "accountName": "Kingsley Family Super Fund",
+      "accountType": "SMSF",
+      "priority": "High",
+      "startDate": "2026-11-06",
+      "dueDate": "2026-12-10",
+      "isOverdue": false,
+      "assignedTo": {
+        "userId": "u-77",
+        "name": "Sam Lee",
+        "organisation": "AAS"
+      },
+      "commentCount": 2
+    },
+    {
+      "jobId": "11151",
+      "taskNo": "TN011151",
+      "taskName": "Transfer SMSF",
+      "accountId": "2002",
+      "accountName": "Marlow Superannuation Fund",
+      "accountType": "SMSF",
+      "priority": "Medium",
+      "startDate": "2026-10-20",
+      "dueDate": "2026-11-27",
+      "isOverdue": true,
+      "assignedTo": {
+        "userId": "u-77",
+        "name": "Sam Lee",
+        "organisation": "AAS"
+      },
+      "commentCount": 1
+    },
+    {
+      "jobId": "11152",
+      "taskNo": "TN011152",
+      "taskName": "Pension commencement",
+      "accountId": "2003",
+      "accountName": "Anderson Retirement Fund",
+      "accountType": "SMSF",
+      "priority": "High",
+      "startDate": "2026-11-18",
+      "dueDate": "2026-11-30",
+      "isOverdue": true,
+      "assignedTo": {
+        "userId": "u-81",
+        "name": "Priya Nair",
+        "organisation": "AAS"
+      },
+      "commentCount": 3
+    },
+    {
+      "jobId": "11153",
+      "taskNo": "TN011153",
+      "taskName": "Change of trustee",
+      "accountId": "2004",
+      "accountName": "Dawson Family Trust",
+      "accountType": "Trust",
+      "priority": "Medium",
+      "startDate": "2026-11-24",
+      "dueDate": "2026-12-15",
+      "isOverdue": false,
+      "assignedTo": {
+        "userId": "u-81",
+        "name": "Priya Nair",
+        "organisation": "AAS"
+      },
+      "commentCount": 0
+    },
+    {
+      "jobId": "11154",
+      "taskNo": "TN011154",
+      "taskName": "Investment strategy review",
+      "accountId": "2005",
+      "accountName": "Blue Gum Super Fund",
+      "accountType": "SMSF",
+      "priority": "Low",
+      "startDate": "2026-11-25",
+      "dueDate": "2027-01-31",
+      "isOverdue": false,
+      "assignedTo": {
+        "userId": "u-77",
+        "name": "Sam Lee",
+        "organisation": "AAS"
+      },
+      "commentCount": 0
+    },
+    {
+      "jobId": "11155",
+      "taskNo": "TN011155",
+      "taskName": "Rollover in",
+      "accountId": "2006",
+      "accountName": "Harbourside Super Fund",
+      "accountType": "SMSF",
+      "priority": "Medium",
+      "startDate": "2026-11-26",
+      "dueDate": "2026-12-12",
+      "isOverdue": false,
+      "assignedTo": {
+        "userId": "u-77",
+        "name": "Sam Lee",
+        "organisation": "AAS"
+      },
+      "commentCount": 1
+    },
+    {
+      "jobId": "11156",
+      "taskNo": "TN011156",
+      "taskName": "Contribution split",
+      "accountId": "2007",
+      "accountName": "Lee Superannuation Fund",
+      "accountType": "SMSF",
+      "priority": "Low",
+      "startDate": "2026-11-28",
+      "dueDate": "2026-12-20",
+      "isOverdue": false,
+      "assignedTo": {
+        "userId": "u-81",
+        "name": "Priya Nair",
+        "organisation": "AAS"
+      },
+      "commentCount": 0
+    },
+    {
+      "jobId": "11157",
+      "taskNo": "TN011157",
+      "taskName": "Lump sum withdrawal",
+      "accountId": "2008",
+      "accountName": "Parker Super Fund",
+      "accountType": "SMSF",
+      "priority": "High",
+      "startDate": "2026-12-01",
+      "dueDate": "2026-12-05",
+      "isOverdue": false,
+      "assignedTo": {
+        "userId": "u-77",
+        "name": "Sam Lee",
+        "organisation": "AAS"
+      },
+      "commentCount": 1
+    },
+    {
+      "jobId": "11158",
+      "taskNo": "TN011158",
+      "taskName": "BAS lodgement",
+      "accountId": "2009",
+      "accountName": "Ridgeway Pty Ltd",
+      "accountType": "Company",
+      "priority": "Medium",
+      "startDate": "2026-11-15",
+      "dueDate": "2026-11-28",
+      "isOverdue": true,
+      "assignedTo": {
+        "userId": "u-81",
+        "name": "Priya Nair",
+        "organisation": "AAS"
+      },
+      "commentCount": 0
+    },
+    {
+      "jobId": "11159",
+      "taskNo": "TN011159",
+      "taskName": "Wind up fund",
+      "accountId": "2010",
+      "accountName": "Wattle Grove Super Fund",
+      "accountType": "SMSF",
+      "priority": "Low",
+      "startDate": "2026-10-01",
+      "dueDate": "2027-03-31",
+      "isOverdue": false,
+      "assignedTo": {
+        "userId": "u-77",
+        "name": "Sam Lee",
+        "organisation": "AAS"
+      },
+      "commentCount": 1
+    },
+    {
+      "jobId": "11160",
+      "taskNo": "TN011160",
+      "taskName": "New fund setup",
+      "accountId": "2011",
+      "accountName": "Quinn Family Trust",
+      "accountType": "Trust",
+      "priority": "Medium",
+      "startDate": "2026-11-30",
+      "dueDate": "2026-12-18",
+      "isOverdue": false,
+      "assignedTo": {
+        "userId": "u-81",
+        "name": "Priya Nair",
+        "organisation": "AAS"
+      },
+      "commentCount": 0
+    },
+    {
+      "jobId": "11161",
+      "taskNo": "TN011161",
+      "taskName": "Audit queries",
+      "accountId": "2012",
+      "accountName": "Coastal Wealth Super Fund",
+      "accountType": "SMSF",
+      "priority": "High",
+      "startDate": "2026-11-20",
+      "dueDate": "2026-12-03",
+      "isOverdue": false,
+      "assignedTo": {
+        "userId": "u-77",
+        "name": "Sam Lee",
+        "organisation": "AAS"
+      },
+      "commentCount": 1
+    }
+  ]
+}

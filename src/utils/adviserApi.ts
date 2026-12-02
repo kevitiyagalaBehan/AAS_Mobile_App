@@ -5,11 +5,19 @@ import {
   AdviserAccountsSummary,
   AdviserBadgeCounts,
   AdviserInvestmentOverview,
+  AdviserJobComment,
+  AdviserJobDetail,
+  AdviserJobList,
   AdviserJobSummary,
   JobPhase,
 } from "../navigation/types";
 import { ADVISER_MOCKS } from "./devFlags";
-import { mockBadgeCounts } from "./adviserMocks";
+import {
+  mockAddJobComment,
+  mockBadgeCounts,
+  mockJobDetail,
+  mockJobs,
+} from "./adviserMocks";
 
 const apiBaseUrl = Constants.expoConfig?.extra?.apiBaseUrl as string;
 
@@ -82,6 +90,47 @@ export const markAccountViewed = async (authToken: string, accountId: string) =>
   // getJson already logs a failed request
   const recorded = await getJson<boolean>(path, authToken);
   if (recorded === false) console.warn(`GET ${path} returned false`);
+};
+
+// Every open job in the practice. The paths are from the draft spec; check them
+// against the backend when it ships.
+export const getAdviserJobs = (authToken: string): Promise<AdviserJobList | null> =>
+  ADVISER_MOCKS.jobs ? mock(mockJobs()) : getJson("/AdviserJobs", authToken);
+
+export const getAdviserJobDetail = (
+  authToken: string,
+  jobId: string
+): Promise<AdviserJobDetail | null> =>
+  ADVISER_MOCKS.jobs
+    ? mock(mockJobDetail(jobId))
+    : getJson(`/AdviserJobs/${encodeURIComponent(jobId)}`, authToken);
+
+// Returns the saved comment, or null if it couldn't be saved
+export const addAdviserJobComment = async (
+  authToken: string,
+  jobId: string,
+  text: string
+): Promise<AdviserJobComment | null> => {
+  if (ADVISER_MOCKS.jobs) return mock(mockAddJobComment(jobId, text));
+  const path = `/AdviserJobs/${encodeURIComponent(jobId)}/Comments`;
+  try {
+    const response = await fetch(`${apiBaseUrl}${path}`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${authToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ text }),
+    });
+    if (!response.ok) {
+      console.error(`POST ${path} failed: ${response.status}`);
+      return null;
+    }
+    return (await response.json()) as AdviserJobComment;
+  } catch (error) {
+    console.error(`POST ${path} failed:`, error);
+    return null;
+  }
 };
 
 export const getAdviserBadgeCounts = (

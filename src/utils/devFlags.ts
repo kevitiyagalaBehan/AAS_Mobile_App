@@ -5,4 +5,5 @@
 export const ADVISER_MOCKS = {
   // Not built on the backend yet
   badgeCounts: true,
+  jobs: true,
 };

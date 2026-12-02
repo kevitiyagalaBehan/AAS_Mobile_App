@@ -11,6 +11,7 @@ type MessageComposerProps = {
   onSend: () => void;
   disabled?: boolean;
   autoFocus?: boolean;
+  placeholder?: string;
 };
 
 // iMessage-style input bar: rounded field with a round send arrow
@@ -20,6 +21,7 @@ export default function MessageComposer({
   onSend,
   disabled,
   autoFocus,
+  placeholder = "Message",
 }: MessageComposerProps) {
   const insets = useSafeAreaInsets();
   const canSend = value.trim().length > 0 && !disabled;
@@ -28,7 +30,7 @@ export default function MessageComposer({
     <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 8) }]}>
       <TextInput
         style={styles.input}
-        placeholder="Message"
+        placeholder={placeholder}
         placeholderTextColor="#9CA3AF"
         value={value}
         onChangeText={onChangeText}
