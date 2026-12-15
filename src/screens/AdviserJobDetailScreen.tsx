@@ -34,7 +34,7 @@ export default function AdviserJobDetailScreen({ route, navigation }: Props) {
   const { jobId } = route.params;
   const { userData } = useAuth();
   const authToken = userData?.authToken;
-  const { openClient } = useClientView();
+  const { openClient, viewingClient } = useClientView();
   const { width, height } = useWindowDimensions();
   const styles = getStyles(width, height);
 
@@ -55,11 +55,12 @@ export default function AdviserJobDetailScreen({ route, navigation }: Props) {
   }, [load]);
 
   // "View portfolio" sits in the header, top right. The adviser layout stays
-  // underneath the client view, so coming back lands on this job again.
+  // underneath the client view, so coming back lands on this job again. Not shown
+  // from a client's own Jobs tab, where the adviser is already in that account.
   useLayoutEffect(() => {
     navigation.setOptions({
       headerRight: () =>
-        job ? (
+        job && !viewingClient ? (
           <TouchableOpacity
             onPress={() =>
               openClient({
@@ -80,7 +81,7 @@ export default function AdviserJobDetailScreen({ route, navigation }: Props) {
     });
     // styles is left out: it's rebuilt every render and would set the options in a loop
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [navigation, job, openClient]);
+  }, [navigation, job, openClient, viewingClient]);
 
   if (!job) {
     return (

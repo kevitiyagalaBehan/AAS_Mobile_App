@@ -16,7 +16,7 @@ import { useFocusEffect } from "@react-navigation/native";
 import { StackScreenProps } from "@react-navigation/stack";
 import { useAuth } from "../context/AuthContext";
 import { useRefreshTrigger } from "../../hooks/useRefreshTrigger";
-import { getAdviserJobs } from "../utils/adviserApi";
+import { getAdviserAccountJobs, getAdviserJobs } from "../utils/adviserApi";
 import {
   AdviserFinancialYear,
   AdviserJob,
@@ -32,6 +32,7 @@ import {
 } from "../utils/jobDisplay";
 import { recentFinancialYears } from "../utils/financialYear";
 import JobStatusPill from "../../components/JobStatusPill";
+import { ScreenTitle } from "../../components";
 import { colors } from "../theme/colors";
 
 type Props = StackScreenProps<AdviserJobsStackParamList, "AdviserJobList">;
@@ -45,7 +46,10 @@ const yearsIn = (jobs: AdviserJob[]) => {
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
-export default function AdviserJobsScreen({ navigation }: Props) {
+// The practice's jobs on the adviser's Jobs tab, or one account's jobs (route
+// accountId) on the Jobs tab of an account the adviser has opened
+export default function AdviserJobsScreen({ navigation, route }: Props) {
+  const accountId = route.params?.accountId ?? null;
   const { userData } = useAuth();
   const authToken = userData?.authToken;
   const { width, height } = useWindowDimensions();
@@ -64,7 +68,9 @@ export default function AdviserJobsScreen({ navigation }: Props) {
   const load = useCallback(async () => {
     if (!authToken) return;
     const request = ++latestRequest.current;
-    const result = await getAdviserJobs(authToken, financialYearId);
+    const result = accountId
+      ? await getAdviserAccountJobs(authToken, accountId, financialYearId)
+      : await getAdviserJobs(authToken, financialYearId);
     if (request !== latestRequest.current) return;
     setLoadingYear(false);
     if (result) {
@@ -72,7 +78,7 @@ export default function AdviserJobsScreen({ navigation }: Props) {
       if (financialYearId == null) setYears(yearsIn(result.items ?? []));
     }
     setError(!result);
-  }, [authToken, financialYearId]);
+  }, [authToken, accountId, financialYearId]);
 
   const selectYear = (id: number | null) => {
     if (id === financialYearId) return;
@@ -114,11 +120,12 @@ export default function AdviserJobsScreen({ navigation }: Props) {
     >
       <View style={styles.cardTop}>
         <View style={styles.cardTitle}>
+          {/* For one account, the job name leads instead of the same account name on every card */}
           <Text style={styles.taskLine} numberOfLines={1}>
-            {jobTitle(item)}
+            {accountId ? item.jobNo : jobTitle(item)}
           </Text>
           <Text style={styles.accountName} numberOfLines={2}>
-            {item.accountName}
+            {accountId ? item.jobName || item.jobNo : item.accountName}
           </Text>
         </View>
         <JobStatusPill job={item} />
@@ -184,12 +191,18 @@ export default function AdviserJobsScreen({ navigation }: Props) {
   return (
     <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
       <View style={styles.top}>
-        <Text style={styles.title}>AAS Jobs</Text>
+        {accountId ? (
+          <View style={styles.accountTitle}>
+            <ScreenTitle title="Jobs" />
+          </View>
+        ) : (
+          <Text style={styles.title}>AAS Jobs</Text>
+        )}
         {data && (
           <Text style={styles.summary} numberOfLines={1}>
             {plural(data.count ?? jobs.length, "job")}
             {yearLabel ? ` in ${yearLabel}` : ""}
-            {data.practiceName ? ` for ${data.practiceName}` : ""}
+            {!accountId && data.practiceName ? ` for ${data.practiceName}` : ""}
           </Text>
         )}
         <View style={styles.filterRow}>
@@ -256,6 +269,10 @@ const getStyles = (width: number, height: number) =>
       fontWeight: "bold",
       color: colors.primary,
       marginTop: height * 0.02,
+    },
+    // ScreenTitle has its own side padding
+    accountTitle: {
+      marginHorizontal: -width * 0.03,
     },
     summary: {
       fontSize: RFPercentage(1.8),

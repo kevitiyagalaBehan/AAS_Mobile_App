@@ -12,6 +12,8 @@ import { useWindowDimensions, View, Text } from "react-native";
 import { useESign } from "../context/ESignContext";
 import { useHasSuperData } from "../../hooks/useHasSuperData";
 import { colors } from "../theme/colors";
+import { useAuth } from "../context/AuthContext";
+import { ClientJobsStackNavigator } from "./AdviserJobsStackNavigator";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const Tab = createBottomTabNavigator<BottomTabParamListOther>();
@@ -19,6 +21,8 @@ const Tab = createBottomTabNavigator<BottomTabParamListOther>();
 export default function BottomTabOther() {
   const { toBeSignedCount } = useESign();
   const hasSuper = useHasSuperData();
+  // An adviser viewing this account gets Jobs in place of Members
+  const { viewingClient } = useAuth();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const tabBarStyle = {
@@ -58,8 +62,22 @@ export default function BottomTabOther() {
           ),
         }}
       />
+      {/* Advisers get the account's jobs here instead of Members */}
+      {!!viewingClient && (
+        <Tab.Screen
+          name="Jobs"
+          component={ClientJobsStackNavigator}
+          options={{
+            headerShown: false,
+            tabBarLabel: "Jobs",
+            tabBarIcon: ({ color, size }) => (
+              <Ionicons name="briefcase" size={size} color={color} />
+            ),
+          }}
+        />
+      )}
       {/* Only for accounts with super/pension members; Family Group accounts use BottomTabFamily */}
-      {hasSuper && (
+      {!viewingClient && hasSuper && (
         <Tab.Screen
           name="Super"
           component={SuperScreen}

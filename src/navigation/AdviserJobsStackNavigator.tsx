@@ -6,17 +6,20 @@ import { RFPercentage } from "react-native-responsive-fontsize";
 import AdviserJobsScreen from "../screens/AdviserJobsScreen";
 import AdviserJobDetailScreen from "../screens/AdviserJobDetailScreen";
 import { AdviserJobsStackParamList } from "./types";
+import { useAuth } from "../context/AuthContext";
 import { colors } from "../theme/colors";
 
 const Stack = createStackNavigator<AdviserJobsStackParamList>();
 
-// Jobs tab: the job list, and a job's detail and comments on top of it
-export default function AdviserJobsStackNavigator() {
+// Jobs tab: the job list, and a job's detail and queries on top of it.
+// With accountId it lists only that account's jobs.
+function JobsStack({ accountId }: { accountId?: string }) {
   return (
     <Stack.Navigator>
       <Stack.Screen
         name="AdviserJobList"
         component={AdviserJobsScreen}
+        initialParams={accountId ? { accountId } : undefined}
         options={{ headerShown: false }}
       />
       <Stack.Screen
@@ -42,6 +45,19 @@ export default function AdviserJobsStackNavigator() {
       />
     </Stack.Navigator>
   );
+}
+
+// The adviser's Jobs tab: every job in the practice
+export default function AdviserJobsStackNavigator() {
+  return <JobsStack />;
+}
+
+// The Jobs tab of a client account an adviser has opened. Keyed on the account so
+// switching accounts in a Family Group starts again from that account's list.
+export function ClientJobsStackNavigator() {
+  const { userData } = useAuth();
+  const accountId = userData?.accountId ?? "";
+  return <JobsStack key={accountId} accountId={accountId} />;
 }
 
 const styles = StyleSheet.create({
