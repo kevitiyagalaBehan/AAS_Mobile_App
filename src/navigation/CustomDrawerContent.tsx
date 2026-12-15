@@ -222,22 +222,6 @@ export default function CustomDrawerContent(props: any) {
                 </Text>
               )}
             </View>
-            <TouchableOpacity
-              style={styles.row}
-              onPress={() => {
-                navigation.closeDrawer();
-                exitClient();
-              }}
-              activeOpacity={0.6}
-              accessibilityRole="button"
-            >
-              <View style={styles.backRow}>
-                <Ionicons name="home-outline" size={18} color={colors.link} />
-                <Text style={[styles.rowText, styles.backText]}>
-                  Back to adviser dashboard
-                </Text>
-              </View>
-            </TouchableOpacity>
           </View>
         )}
 
@@ -261,26 +245,50 @@ export default function CustomDrawerContent(props: any) {
           </View>
         )}
 
-        <View style={styles.section}>
-          {renderRow(hasPin ? "PIN login" : "Set up PIN login", handlePinPress)}
-          {renderRow(
-            sendingReset ? "Sending..." : "Reset password",
-            handleResetPasswordPress,
-            { disabled: sendingReset }
-          )}
-        </View>
+        {/* PIN and password belong to the adviser's own login, which the adviser
+            menu already offers; they don't belong in a client's account view. */}
+        {!viewingClient && (
+          <View style={styles.section}>
+            {renderRow(hasPin ? "PIN login" : "Set up PIN login", handlePinPress)}
+            {renderRow(
+              sendingReset ? "Sending..." : "Reset password",
+              handleResetPasswordPress,
+              { disabled: sendingReset }
+            )}
+          </View>
+        )}
       </DrawerContentScrollView>
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + 16 }]}>
-        <TouchableOpacity
-          onPress={() =>
-            handleLogout(true, resetAuthState, userData?.authToken)
-          }
-          hitSlop={8}
-          accessibilityRole="button"
-        >
-          <Text style={styles.logoutText}>Log out</Text>
-        </TouchableOpacity>
+        {/* Inside a client account the adviser leaves the client, not the app;
+            they log out from the adviser dashboard. */}
+        {viewingClient ? (
+          <TouchableOpacity
+            onPress={() => {
+              navigation.closeDrawer();
+              exitClient();
+            }}
+            hitSlop={8}
+            accessibilityRole="button"
+          >
+            <View style={styles.backRow}>
+              <Ionicons name="home-outline" size={18} color={colors.link} />
+              <Text style={[styles.rowText, styles.backText]}>
+                Back to adviser dashboard
+              </Text>
+            </View>
+          </TouchableOpacity>
+        ) : (
+          <TouchableOpacity
+            onPress={() =>
+              handleLogout(true, resetAuthState, userData?.authToken)
+            }
+            hitSlop={8}
+            accessibilityRole="button"
+          >
+            <Text style={styles.logoutText}>Log out</Text>
+          </TouchableOpacity>
+        )}
       </View>
     </View>
   );
