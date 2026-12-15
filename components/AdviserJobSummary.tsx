@@ -78,20 +78,24 @@ export default function AdviserJobSummary({ refreshTrigger }: Props) {
     );
   }
 
-  // Each job is counted once, in the phase of the stage it's at
-  const phaseOfStage = new Map(data.stages.map((s) => [s.code, s.phase]));
+  // Each job is counted once, in the phase of the stage it's at. Stage codes are
+  // matched ignoring case and spaces, in case stageCounts spells them differently.
+  const codeKey = (code: string) => String(code).trim().toLowerCase();
+  const phaseOfStage = new Map(data.stages.map((s) => [codeKey(s.code), s.phase]));
   const stageTotals = new Map<string, number>();
   const phaseTotals: Record<JobPhase, number> = { notStarted: 0, inProgress: 0, lodged: 0 };
 
   data.jobTypes.forEach((jobType) => {
-    Object.entries(jobType.stageCounts).forEach(([code, count]) => {
-      stageTotals.set(code, (stageTotals.get(code) ?? 0) + count);
-      const phase = phaseOfStage.get(code);
-      if (phase && phase in phaseTotals) phaseTotals[phase] += count;
+    Object.entries(jobType.stageCounts ?? {}).forEach(([code, count]) => {
+      const key = codeKey(code);
+      stageTotals.set(key, (stageTotals.get(key) ?? 0) + (count ?? 0));
+      const phase = phaseOfStage.get(key);
+      if (phase && phase in phaseTotals) phaseTotals[phase] += count ?? 0;
     });
   });
 
-  const totalJobs = phaseTotals.notStarted + phaseTotals.inProgress + phaseTotals.lodged;
+  // The server's own job type totals, so a stage outside the three phases still counts
+  const totalJobs = data.jobTypes.reduce((sum, j) => sum + (j.total ?? 0), 0);
   const inProgressStages = data.stages
     .filter((s) => s.phase === "inProgress")
     .sort((a, b) => a.sortOrder - b.sortOrder);
@@ -158,7 +162,7 @@ export default function AdviserJobSummary({ refreshTrigger }: Props) {
         {inProgressStages.map((stage, i) => (
           <View key={stage.code} style={[styles.listRow, i > 0 && styles.listRowBorder]}>
             <Text style={styles.listLabel}>{stage.name}</Text>
-            <Text style={styles.listValue}>{stageTotals.get(stage.code) ?? 0}</Text>
+            <Text style={styles.listValue}>{stageTotals.get(codeKey(stage.code)) ?? 0}</Text>
           </View>
         ))}
       </Card>
