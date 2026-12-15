@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useMemo, useRef, useState } from "react";
 import {
   StyleSheet,
   View,
@@ -18,19 +18,30 @@ import { useAuth } from "../context/AuthContext";
 import { useRefreshTrigger } from "../../hooks/useRefreshTrigger";
 import { getAdviserJobs } from "../utils/adviserApi";
 import {
+  AdviserFinancialYear,
   AdviserJob,
   AdviserJobList,
   AdviserJobsStackParamList,
-  JobPriority,
 } from "../navigation/types";
-import { formatDay, OVERDUE_COLOR, PRIORITIES, sortJobs } from "../utils/jobDisplay";
-import JobPriorityPill from "../../components/JobPriorityPill";
+import {
+  formatDay,
+  jobTitle,
+  OVERDUE_COLOR,
+  queryCountText,
+  sortJobs,
+} from "../utils/jobDisplay";
+import { recentFinancialYears } from "../utils/financialYear";
+import JobStatusPill from "../../components/JobStatusPill";
 import { colors } from "../theme/colors";
 
 type Props = StackScreenProps<AdviserJobsStackParamList, "AdviserJobList">;
-type Filter = "All" | JobPriority;
 
-const FILTERS: Filter[] = ["All", ...PRIORITIES];
+// The financial years the jobs belong to, from the All list
+const yearsIn = (jobs: AdviserJob[]) => {
+  const byId = new Map<number, AdviserFinancialYear>();
+  jobs.forEach((j) => j.financialYear && byId.set(j.financialYear.id, j.financialYear));
+  return recentFinancialYears([...byId.values()]);
+};
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
@@ -42,18 +53,36 @@ export default function AdviserJobsScreen({ navigation }: Props) {
 
   const [data, setData] = useState<AdviserJobList | null>(null);
   const [error, setError] = useState(false);
-  const [filter, setFilter] = useState<Filter>("All");
+  // null lists every year
+  const [financialYearId, setFinancialYearId] = useState<number | null>(null);
+  const [years, setYears] = useState<AdviserFinancialYear[]>([]);
+  const [overdueOnly, setOverdueOnly] = useState(false);
+  const [loadingYear, setLoadingYear] = useState(false);
+  // Drops a slower answer for a year that is no longer selected
+  const latestRequest = useRef(0);
 
   const load = useCallback(async () => {
     if (!authToken) return;
-    const result = await getAdviserJobs(authToken);
-    if (result) setData(result);
+    const request = ++latestRequest.current;
+    const result = await getAdviserJobs(authToken, financialYearId);
+    if (request !== latestRequest.current) return;
+    setLoadingYear(false);
+    if (result) {
+      setData(result);
+      if (financialYearId == null) setYears(yearsIn(result.items ?? []));
+    }
     setError(!result);
-  }, [authToken]);
+  }, [authToken, financialYearId]);
+
+  const selectYear = (id: number | null) => {
+    if (id === financialYearId) return;
+    setLoadingYear(true);
+    setFinancialYearId(id);
+  };
 
   const { refreshing, onRefresh } = useRefreshTrigger(load);
 
-  // Also runs on the way back from a job, so comment counts stay current
+  // Also runs on the way back from a job, and again when the year changes
   useFocusEffect(
     useCallback(() => {
       load();
@@ -61,7 +90,12 @@ export default function AdviserJobsScreen({ navigation }: Props) {
   );
 
   const jobs = useMemo(() => sortJobs(data?.items ?? []), [data]);
-  const shown = filter === "All" ? jobs : jobs.filter((j) => j.priority === filter);
+  const overdueCount = jobs.filter((j) => j.isOverdue).length;
+  const shown = overdueOnly ? jobs.filter((j) => j.isOverdue) : jobs;
+  const yearLabel =
+    financialYearId == null
+      ? null
+      : (years.find((y) => y.id === financialYearId) ?? data?.financialYear)?.label ?? null;
 
   const renderJob = ({ item }: { item: AdviserJob }) => (
     <TouchableOpacity
@@ -69,20 +103,25 @@ export default function AdviserJobsScreen({ navigation }: Props) {
       onPress={() => navigation.navigate("AdviserJobDetail", { jobId: item.jobId })}
       activeOpacity={0.7}
       accessibilityRole="button"
-      accessibilityLabel={`${item.taskNo} ${item.taskName}, ${item.accountName}, ${item.priority} priority${
-        item.isOverdue ? ", overdue" : ""
-      }`}
+      accessibilityLabel={[
+        jobTitle(item),
+        item.accountName,
+        item.jobStatus?.label,
+        item.isOverdue ? "overdue" : null,
+      ]
+        .filter(Boolean)
+        .join(", ")}
     >
       <View style={styles.cardTop}>
         <View style={styles.cardTitle}>
           <Text style={styles.taskLine} numberOfLines={1}>
-            {item.taskNo} · {item.taskName}
+            {jobTitle(item)}
           </Text>
           <Text style={styles.accountName} numberOfLines={2}>
             {item.accountName}
           </Text>
         </View>
-        <JobPriorityPill priority={item.priority} />
+        <JobStatusPill job={item} />
       </View>
 
       <View style={styles.columns}>
@@ -90,27 +129,42 @@ export default function AdviserJobsScreen({ navigation }: Props) {
           <Text style={styles.label}>Start</Text>
           <Text style={styles.value}>{formatDay(item.startDate)}</Text>
         </View>
-        <View style={styles.column}>
-          <Text style={styles.label}>Due</Text>
-          <Text style={[styles.value, item.isOverdue && styles.overdue]}>
-            {formatDay(item.dueDate)}
-          </Text>
-          {item.isOverdue && <Text style={styles.overdueNote}>Overdue</Text>}
-        </View>
+        {item.completedDate ? (
+          <View style={styles.column}>
+            <Text style={styles.label}>Completed</Text>
+            <Text style={styles.value}>{formatDay(item.completedDate)}</Text>
+          </View>
+        ) : (
+          <View style={styles.column}>
+            <Text style={styles.label}>Due</Text>
+            <Text style={[styles.value, item.isOverdue && styles.overdue]}>
+              {formatDay(item.dueDate)}
+            </Text>
+            {item.isOverdue && <Text style={styles.overdueNote}>Overdue</Text>}
+          </View>
+        )}
         <View style={styles.column}>
           <Text style={styles.label}>Assigned to</Text>
           <Text style={styles.value} numberOfLines={1}>
-            {item.assignedTo?.name ?? "-"}
+            {item.assignedTo || "-"}
           </Text>
         </View>
       </View>
 
-      {!!item.commentCount && (
+      {(item.openQueryCount > 0 || item.closedQueryCount > 0) && (
         <View style={styles.footer}>
-          <View style={styles.commentPill}>
-            <Ionicons name="chatbubbles" size={14} color={colors.link} />
-            <Text style={styles.commentPillText}>{plural(item.commentCount, "comment")}</Text>
-          </View>
+          {item.openQueryCount > 0 ? (
+            <View style={styles.queryPill}>
+              <Ionicons name="chatbubbles" size={14} color={colors.link} />
+              <Text style={styles.queryPillText}>
+                {queryCountText(item.openQueryCount)} open
+              </Text>
+            </View>
+          ) : (
+            <Text style={styles.closedQueries}>
+              {queryCountText(item.closedQueryCount)} closed
+            </Text>
+          )}
           <Ionicons name="chevron-forward" size={16} color="#9CA3AF" />
         </View>
       )}
@@ -123,40 +177,52 @@ export default function AdviserJobsScreen({ navigation }: Props) {
     <Text style={[styles.placeholder, styles.placeholderText]}>
       {error && !data
         ? "Couldn't load jobs."
-        : filter === "All"
-          ? "No open jobs."
-          : `No ${filter.toLowerCase()} priority jobs.`}
+        : `No ${overdueOnly ? "overdue " : ""}jobs${yearLabel ? ` for ${yearLabel}` : ""}.`}
     </Text>
   );
 
   return (
     <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
       <View style={styles.top}>
-        <Text style={styles.title}>AAS jobs</Text>
+        <Text style={styles.title}>AAS Jobs</Text>
         {data && (
           <Text style={styles.summary} numberOfLines={1}>
-            {plural(data.openCount, "open task")}
+            {plural(data.count ?? jobs.length, "job")}
+            {yearLabel ? ` in ${yearLabel}` : ""}
             {data.practiceName ? ` for ${data.practiceName}` : ""}
           </Text>
         )}
         <View style={styles.filterRow}>
-          <Text style={styles.filterLabel}>Priority</Text>
-          {FILTERS.map((f) => {
-            const selected = f === filter;
+          {[{ id: null, label: "All" }, ...years].map((fy) => {
+            const selected = fy.id === financialYearId;
             return (
               <TouchableOpacity
-                key={f}
+                key={fy.id ?? "all"}
                 style={[styles.chip, selected && styles.chipSelected]}
-                onPress={() => setFilter(f)}
+                onPress={() => selectYear(fy.id)}
                 activeOpacity={0.7}
                 accessibilityRole="button"
                 accessibilityState={{ selected }}
-                accessibilityLabel={`${f} priority`}
               >
-                <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{f}</Text>
+                <Text style={[styles.chipText, selected && styles.chipTextSelected]}>
+                  {fy.label}
+                </Text>
               </TouchableOpacity>
             );
           })}
+          <View style={styles.filterDivider} />
+          <TouchableOpacity
+            style={[styles.chip, overdueOnly && styles.overdueChipSelected]}
+            onPress={() => setOverdueOnly((v) => !v)}
+            activeOpacity={0.7}
+            accessibilityRole="switch"
+            accessibilityState={{ checked: overdueOnly }}
+            accessibilityLabel={`Overdue only, ${overdueCount}`}
+          >
+            <Text style={[styles.chipText, overdueOnly && styles.chipTextSelected]}>
+              Overdue{data ? ` (${overdueCount})` : ""}
+            </Text>
+          </TouchableOpacity>
         </View>
       </View>
 
@@ -168,6 +234,7 @@ export default function AdviserJobsScreen({ navigation }: Props) {
         ItemSeparatorComponent={() => <View style={styles.separator} />}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
         contentContainerStyle={styles.listContent}
+        style={loadingYear && styles.dimmed}
         showsVerticalScrollIndicator={false}
       />
     </SafeAreaView>
@@ -202,11 +269,11 @@ const getStyles = (width: number, height: number) =>
       gap: 8,
       marginTop: height * 0.015,
     },
-    filterLabel: {
-      fontSize: RFPercentage(1.8),
-      fontWeight: "bold",
-      color: "#6B7280",
-      marginRight: 2,
+    filterDivider: {
+      width: StyleSheet.hairlineWidth,
+      alignSelf: "stretch",
+      backgroundColor: "#C4CAD4",
+      marginHorizontal: 2,
     },
     chip: {
       paddingHorizontal: 14,
@@ -227,6 +294,13 @@ const getStyles = (width: number, height: number) =>
     },
     chipTextSelected: {
       color: "#fff",
+    },
+    overdueChipSelected: {
+      backgroundColor: OVERDUE_COLOR,
+      borderColor: OVERDUE_COLOR,
+    },
+    dimmed: {
+      opacity: 0.5,
     },
     listContent: {
       flexGrow: 1,
@@ -297,7 +371,7 @@ const getStyles = (width: number, height: number) =>
       justifyContent: "space-between",
       marginTop: 12,
     },
-    commentPill: {
+    queryPill: {
       flexDirection: "row",
       alignItems: "center",
       gap: 6,
@@ -306,10 +380,14 @@ const getStyles = (width: number, height: number) =>
       paddingHorizontal: 10,
       paddingVertical: 5,
     },
-    commentPillText: {
+    queryPillText: {
       fontSize: RFPercentage(1.65),
       fontWeight: "bold",
       color: colors.link,
+    },
+    closedQueries: {
+      fontSize: RFPercentage(1.65),
+      color: "#6B7280",
     },
     placeholder: {
       marginTop: height * 0.08,

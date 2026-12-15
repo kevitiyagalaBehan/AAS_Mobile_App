@@ -77,8 +77,7 @@ export type DrawerParamListOther = {
 
 export type AdviserJobsStackParamList = {
   AdviserJobList: undefined;
-  // taskName shows in the header while the job loads
-  AdviserJobDetail: { jobId: string; taskName?: string };
+  AdviserJobDetail: { jobId: string };
 };
 
 export type DrawerParamListAdviser = {
@@ -764,52 +763,58 @@ export type ViewingClient = Pick<
   "accountId" | "accountName" | "accountType" | "clientNames"
 >;
 
-// ---- Adviser jobs (response shapes from the AdviserJobs endpoints) ----
+// ---- Adviser jobs (response shapes from the /Jobs endpoints) ----
 
-export type JobPriority = "High" | "Medium" | "Low";
-
-export interface JobPerson {
-  userId: string;
-  name: string;
-  organisation: string | null;
+export interface JobStatus {
+  label: string;
+  progress: number;
 }
 
 export interface AdviserJob {
   jobId: string;
-  taskNo: string;
-  taskName: string;
+  jobNo: string;
+  jobName: string;
+  jobDescription: string | null;
   accountId: string;
   accountName: string;
+  accountNo: string | null;
   // Picks the client layout for "View portfolio"
   accountType: string | null;
-  priority: JobPriority;
+  assignedTo: string | null;
+  practiceName: string | null;
+  financialYear: AdviserFinancialYear | null;
+  jobStatus: JobStatus | null;
   startDate: string | null;
   dueDate: string | null;
+  completedDate: string | null;
   // From the server, so the app doesn't depend on the device clock
   isOverdue: boolean;
-  assignedTo: JobPerson | null;
-  // Optional until the backend adds comments; missing means none
-  commentCount?: number;
+  openQueryCount: number;
+  closedQueryCount: number;
 }
 
-// Every open job in the practice; the app filters by priority locally
+// GET /Jobs/JobList/All, /FY/{FY}, /Account/{accountId} and /Account/{accountId}/FY/{FY}.
+// financialYear is the year asked for; it may be empty for the All lists.
 export interface AdviserJobList {
+  count: number;
+  financialYear: AdviserFinancialYear | null;
   practiceName: string | null;
-  openCount: number;
   items: AdviserJob[];
 }
 
-export interface AdviserJobComment {
-  commentId: string;
-  author: JobPerson;
+export interface AdviserJobQuery {
+  queryId: string;
+  subject: string | null;
+  query: string | null;
+  author: string | null;
   createdAt: string;
-  text: string;
+  status: string | null;
   isMine: boolean;
 }
 
-export interface AdviserJobDetail extends Omit<AdviserJob, "commentCount"> {
-  practiceName: string | null;
-  description: string | null;
-  // Oldest first. Optional until the backend adds comments; missing means none
-  comments?: AdviserJobComment[];
+// GET /Jobs/JobData/{jobId}
+export interface AdviserJobDetail
+  extends Omit<AdviserJob, "openQueryCount" | "closedQueryCount"> {
+  // Optional in the response; missing means none
+  queries?: AdviserJobQuery[];
 }

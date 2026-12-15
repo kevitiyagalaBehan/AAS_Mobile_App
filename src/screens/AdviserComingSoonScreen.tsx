@@ -24,7 +24,7 @@ export default function AdviserComingSoonScreen({ route }: { route: { name: stri
 
 const TITLES: Record<string, string> = {
   AdviserAccounts: "Accounts",
-  AdviserJobs: "AAS jobs",
+  AdviserJobs: "AAS Jobs",
   AdviserQueries: "Queries",
   AdviserInbox: "Inbox",
 };

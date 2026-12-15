@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import {
   StyleSheet,
   View,
@@ -6,24 +6,25 @@ import {
   ScrollView,
   TouchableOpacity,
   ActivityIndicator,
-  KeyboardAvoidingView,
-  Alert,
+  RefreshControl,
   useWindowDimensions,
 } from "react-native";
 import { RFPercentage } from "react-native-responsive-fontsize";
-import { useHeaderHeight } from "@react-navigation/elements";
 import { StackScreenProps } from "@react-navigation/stack";
 import { useAuth } from "../context/AuthContext";
 import { useClientView } from "../../hooks/useClientView";
-import { addAdviserJobComment, getAdviserJobDetail } from "../utils/adviserApi";
+import { useRefreshTrigger } from "../../hooks/useRefreshTrigger";
+import { getAdviserJobDetail } from "../utils/adviserApi";
 import { AdviserJobDetail, AdviserJobsStackParamList } from "../navigation/types";
 import {
-  formatCommentTime,
   formatDay,
+  formatQueryTime,
+  jobTitle,
   OVERDUE_COLOR,
-  PRIORITY_COLORS,
+  progressPercent,
+  statusColors,
 } from "../utils/jobDisplay";
-import { Card, MessageComposer } from "../../components";
+import { Card } from "../../components";
 import { getInitials } from "../../components/UserAvatar";
 import { colors } from "../theme/colors";
 
@@ -36,13 +37,9 @@ export default function AdviserJobDetailScreen({ route, navigation }: Props) {
   const { openClient } = useClientView();
   const { width, height } = useWindowDimensions();
   const styles = getStyles(width, height);
-  const headerHeight = useHeaderHeight();
-  const scrollRef = useRef<ScrollView>(null);
 
   const [job, setJob] = useState<AdviserJobDetail | null>(null);
   const [error, setError] = useState(false);
-  const [text, setText] = useState("");
-  const [sending, setSending] = useState(false);
 
   const load = useCallback(async () => {
     if (!authToken) return;
@@ -50,6 +47,8 @@ export default function AdviserJobDetailScreen({ route, navigation }: Props) {
     if (result) setJob(result);
     setError(!result);
   }, [authToken, jobId]);
+
+  const { refreshing, onRefresh } = useRefreshTrigger(load);
 
   useEffect(() => {
     load();
@@ -83,21 +82,6 @@ export default function AdviserJobDetailScreen({ route, navigation }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [navigation, job, openClient]);
 
-  const send = async () => {
-    const body = text.trim();
-    if (!body || !authToken || sending) return;
-    setSending(true);
-    const comment = await addAdviserJobComment(authToken, jobId, body);
-    setSending(false);
-    if (!comment) {
-      Alert.alert("Comment not sent", "Please check your connection and try again.");
-      return;
-    }
-    setText("");
-    setJob((prev) => (prev ? { ...prev, comments: [...(prev.comments ?? []), comment] } : prev));
-    setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 100);
-  };
-
   if (!job) {
     return (
       <View style={[styles.container, styles.centerState]}>
@@ -110,52 +94,55 @@ export default function AdviserJobDetailScreen({ route, navigation }: Props) {
     );
   }
 
-  const comments = job.comments ?? [];
-  const priorityColors = PRIORITY_COLORS[job.priority] ?? PRIORITY_COLORS.Low;
+  const queries = job.queries ?? [];
+  const progress = progressPercent(job);
+  const status = statusColors(job);
   const details: { label: string; value: string; overdue?: boolean }[] = [
-    { label: "Task no", value: job.taskNo },
-    { label: "Task name", value: job.taskName },
+    { label: "Job no", value: job.jobNo || "-" },
+    { label: "Job name", value: job.jobName || "-" },
     { label: "Account", value: job.accountName },
+    ...(job.accountNo ? [{ label: "Account no", value: job.accountNo }] : []),
+    ...(job.accountType ? [{ label: "Account type", value: job.accountType }] : []),
     ...(job.practiceName ? [{ label: "Practice", value: job.practiceName }] : []),
-    {
-      label: "Assigned to",
-      value: job.assignedTo
-        ? [job.assignedTo.name, job.assignedTo.organisation].filter(Boolean).join(", ")
-        : "-",
-    },
+    { label: "Assigned to", value: job.assignedTo || "-" },
+    ...(job.financialYear ? [{ label: "Financial year", value: job.financialYear.label }] : []),
+    ...(job.jobStatus?.label ? [{ label: "Status", value: job.jobStatus.label }] : []),
     { label: "Start date", value: formatDay(job.startDate) },
     {
       label: "Due date",
       value: `${formatDay(job.dueDate)}${job.isOverdue ? " · Overdue" : ""}`,
       overdue: job.isOverdue,
     },
-    { label: "Priority", value: job.priority },
+    ...(job.completedDate
+      ? [{ label: "Completed", value: formatDay(job.completedDate) }]
+      : []),
   ];
 
   return (
-    <KeyboardAvoidingView
+    <ScrollView
       style={styles.container}
-      behavior="padding"
-      keyboardVerticalOffset={headerHeight}
+      contentContainerStyle={styles.content}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
     >
-      <ScrollView
-        ref={scrollRef}
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="interactive"
-      >
-        <View style={styles.summaryCard}>
-          <Text style={styles.summaryTask} numberOfLines={1}>
-            {job.taskNo} · {job.taskName}
-          </Text>
-          <Text style={styles.summaryAccount}>{job.accountName}</Text>
-          <View style={styles.chips}>
-            <View style={[styles.chip, { backgroundColor: priorityColors.bg }]}>
-              <Text style={[styles.chipText, { color: priorityColors.fg }]}>
-                {job.priority} priority
+      <View style={styles.summaryCard}>
+        <Text style={styles.summaryTask} numberOfLines={1}>
+          {jobTitle(job)}
+        </Text>
+        <Text style={styles.summaryAccount}>{job.accountName}</Text>
+        <View style={styles.chips}>
+          {!!job.jobStatus?.label && (
+            <View style={[styles.chip, { backgroundColor: status.bg }]}>
+              <Text style={[styles.chipText, { color: status.fg }]}>{job.jobStatus.label}</Text>
+            </View>
+          )}
+          {job.completedDate ? (
+            <View style={[styles.chip, styles.dueChip]}>
+              <Text style={[styles.chipText, styles.dueChipText]}>
+                Completed {formatDay(job.completedDate)}
               </Text>
             </View>
-            {job.dueDate && (
+          ) : (
+            !!job.dueDate && (
               <View style={[styles.chip, job.isOverdue ? styles.overdueChip : styles.dueChip]}>
                 <Text
                   style={[styles.chipText, job.isOverdue ? styles.overdueChipText : styles.dueChipText]}
@@ -163,64 +150,77 @@ export default function AdviserJobDetailScreen({ route, navigation }: Props) {
                   {job.isOverdue ? "Overdue" : "Due"} {formatDay(job.dueDate)}
                 </Text>
               </View>
-            )}
-          </View>
-        </View>
-
-        <Card>
-          <Text style={styles.cardTitle}>Task details</Text>
-          {details.map((d, i) => (
-            <View key={d.label} style={[styles.detailRow, i > 0 && styles.rowBorder]}>
-              <Text style={styles.label}>{d.label}</Text>
-              <Text style={[styles.detailValue, d.overdue && styles.overdue]}>{d.value}</Text>
-            </View>
-          ))}
-          {!!job.description && (
-            <View style={[styles.description, styles.rowBorder]}>
-              <Text style={styles.label}>Job description</Text>
-              <Text style={styles.body}>{job.description}</Text>
-            </View>
+            )
           )}
-        </Card>
+        </View>
+        {progress != null && (
+          <View
+            style={styles.progress}
+            accessible
+            accessibilityRole="progressbar"
+            accessibilityValue={{ min: 0, max: 100, now: progress }}
+          >
+            <View style={styles.progressTrack}>
+              <View style={[styles.progressFill, { width: `${progress}%` }]} />
+            </View>
+            <Text style={styles.progressText}>{progress}%</Text>
+          </View>
+        )}
+      </View>
 
-        <Card>
-          <Text style={styles.cardTitle}>
-            Comments{comments.length > 0 ? ` (${comments.length})` : ""}
-          </Text>
-          {comments.length === 0 ? (
-            <Text style={styles.mutedText}>No comments yet.</Text>
-          ) : (
-            comments.map((c) => {
-              const name = c.isMine ? "You" : c.author.name;
-              return (
-                <View key={c.commentId} style={styles.comment}>
-                  <View style={[styles.avatar, c.isMine && styles.avatarMine]}>
-                    <Text style={styles.avatarText}>
-                      {getInitials(c.isMine ? userData?.firstName || "You" : c.author.name)}
-                    </Text>
-                  </View>
-                  <View style={[styles.bubble, c.isMine && styles.bubbleMine]}>
+      <Card>
+        <Text style={styles.cardTitle}>Job details</Text>
+        {details.map((d, i) => (
+          <View key={d.label} style={[styles.detailRow, i > 0 && styles.rowBorder]}>
+            <Text style={styles.label}>{d.label}</Text>
+            <Text style={[styles.detailValue, d.overdue && styles.overdue]}>{d.value}</Text>
+          </View>
+        ))}
+        {!!job.jobDescription && (
+          <View style={[styles.description, styles.rowBorder]}>
+            <Text style={styles.label}>Job description</Text>
+            <Text style={styles.body}>{job.jobDescription}</Text>
+          </View>
+        )}
+      </Card>
+
+      <Card>
+        <Text style={styles.cardTitle}>
+          Queries{queries.length > 0 ? ` (${queries.length})` : ""}
+        </Text>
+        {queries.length === 0 ? (
+          <Text style={styles.mutedText}>No queries on this job.</Text>
+        ) : (
+          queries.map((q) => {
+            const name = q.isMine ? "You" : q.author || "AAS";
+            return (
+              <View key={q.queryId} style={styles.comment}>
+                <View style={[styles.avatar, q.isMine && styles.avatarMine]}>
+                  <Text style={styles.avatarText}>
+                    {getInitials(q.isMine ? userData?.firstName || "You" : name) || "?"}
+                  </Text>
+                </View>
+                <View style={[styles.bubble, q.isMine && styles.bubbleMine]}>
+                  <View style={styles.queryHead}>
                     <Text style={styles.commentHead}>
                       <Text style={styles.commentAuthor}>{name}</Text>
-                      <Text style={styles.commentTime}> · {formatCommentTime(c.createdAt)}</Text>
+                      <Text style={styles.commentTime}> · {formatQueryTime(q.createdAt)}</Text>
                     </Text>
-                    <Text style={styles.body}>{c.text}</Text>
+                    {!!q.status && (
+                      <View style={styles.queryStatus}>
+                        <Text style={styles.queryStatusText}>{q.status}</Text>
+                      </View>
+                    )}
                   </View>
+                  {!!q.subject && <Text style={styles.querySubject}>{q.subject}</Text>}
+                  {!!q.query && <Text style={styles.body}>{q.query}</Text>}
                 </View>
-              );
-            })
-          )}
-        </Card>
-      </ScrollView>
-
-      <MessageComposer
-        value={text}
-        onChangeText={setText}
-        onSend={send}
-        disabled={sending}
-        placeholder="Add a comment"
-      />
-    </KeyboardAvoidingView>
+              </View>
+            );
+          })
+        )}
+      </Card>
+    </ScrollView>
   );
 }
 
@@ -289,6 +289,29 @@ const getStyles = (width: number, height: number) =>
     },
     overdueChipText: {
       color: OVERDUE_COLOR,
+    },
+    progress: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 10,
+      marginTop: 14,
+    },
+    progressTrack: {
+      flex: 1,
+      height: 6,
+      borderRadius: 3,
+      backgroundColor: "rgba(255, 255, 255, 0.2)",
+      overflow: "hidden",
+    },
+    progressFill: {
+      height: "100%",
+      borderRadius: 3,
+      backgroundColor: "#fff",
+    },
+    progressText: {
+      fontSize: RFPercentage(1.7),
+      fontWeight: "bold",
+      color: "#fff",
     },
     cardTitle: {
       fontSize: RFPercentage(2.4),
@@ -371,6 +394,28 @@ const getStyles = (width: number, height: number) =>
     },
     commentTime: {
       color: "#6B7280",
+    },
+    queryHead: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: 8,
+    },
+    queryStatus: {
+      borderRadius: 8,
+      paddingHorizontal: 8,
+      paddingVertical: 2,
+      backgroundColor: "#fff",
+    },
+    queryStatusText: {
+      fontSize: RFPercentage(1.5),
+      fontWeight: "bold",
+      color: "#3B4A66",
+    },
+    querySubject: {
+      fontSize: RFPercentage(1.9),
+      fontWeight: "bold",
+      color: colors.primary,
     },
     mutedText: {
       fontSize: RFPercentage(1.9),
