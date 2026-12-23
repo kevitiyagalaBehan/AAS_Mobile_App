@@ -6,7 +6,7 @@ export default {
     name: "AAS",
     slug: "AAS",
     owner: "aas_mobile",
-    version: "1.1.5",
+    version: "1.1.6",
     orientation: "default",
     icon: "./assets/icon.png",
     userInterfaceStyle: "light",
