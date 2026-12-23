@@ -30,6 +30,8 @@ export type AuthProviderProps = {
 export type RootStackParamList = {
   Login: undefined;
   PinLogin: undefined;
+  // Offered after every password login to pick a quick-login method for this device.
+  LoginMethodSetup: undefined;
   // "afterLogin" continues into the app when done; "settings" goes back to the drawer.
   PinSetup: { mode: "afterLogin" | "settings" };
   // Either a Documents server path (exchanged via getDocumentViewUrl) or a direct PDF url
@@ -201,6 +203,26 @@ export type RegisterPinResult =
 export type RevokePinResult =
   | { success: true }
   | { success: false; message: string };
+
+export type RegisterBiometricResult =
+  | { success: true; biometricToken: string }
+  | { success: false; message: string };
+
+export type RevokeBiometricResult = RevokePinResult;
+
+// biometric_disabled_code values from the server. Kept as a string so a new code doesn't break parsing.
+export type BiometricDisabledCode =
+  | "invalid_token"
+  | "device_mismatch"
+  | "revoked"
+  | "expired"
+  | "user_inactive"
+  | (string & {});
+
+export type BiometricLoginResult =
+  | { status: "success"; login: LoginResponse; practice: PracticeInfo | null }
+  | { status: "disabled"; message: string; code: BiometricDisabledCode | null }
+  | { status: "error"; message: string };
 
 export interface ClientProfile {
   companyID: string;

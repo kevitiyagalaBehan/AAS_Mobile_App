@@ -18,6 +18,7 @@ import { useAuth } from "../context/AuthContext";
 import { useSession } from "../../hooks/useSession";
 import { registerPin } from "../utils/pimsApi";
 import { buildDeviceInfo } from "../utils/deviceInfo";
+import { removeBiometricLogin } from "../utils/loginMethods";
 import {
   isWeakPin,
   savePinRegistration,
@@ -76,6 +77,7 @@ export default function PinSetupScreen() {
       }
 
       await savePinRegistration(result.deviceToken, loggedInUser?.fullName ?? null);
+      await removeBiometricLogin(userData.authToken);
 
       Alert.alert(
         "PIN set up",

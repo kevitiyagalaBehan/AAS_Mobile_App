@@ -18,6 +18,14 @@ import {
   getPinRegistration,
   hasPinRegistration,
 } from "../utils/pinStorage";
+import {
+  isBiometricAvailable,
+  isBiometricEnabled,
+} from "../utils/biometricStorage";
+import {
+  disableBiometricLogin,
+  enableBiometricLogin,
+} from "../utils/loginMethods";
 import { navigationRef } from "./RootNavigation";
 import { DrawerMenuItem } from "./types";
 import { colors } from "../theme/colors";
@@ -39,6 +47,8 @@ export default function CustomDrawerContent(props: any) {
   const drawerStatus = useDrawerStatus();
   const insets = useSafeAreaInsets();
   const [hasPin, setHasPin] = useState<boolean>(false);
+  const [hasBiometric, setHasBiometric] = useState<boolean>(false);
+  const [biometricAvailable] = useState<boolean>(isBiometricAvailable);
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [sendingReset, setSendingReset] = useState<boolean>(false);
   // Open jobs and open queries for the client an adviser is viewing, null until loaded
@@ -65,11 +75,14 @@ export default function CustomDrawerContent(props: any) {
     fetchUserData();
   }, [userData?.authToken]);
 
-  // Re-check each time the drawer opens, since PIN setup happens on another screen.
+  // Re-check each time the drawer opens, since PIN and biometric setup happen on other screens.
+  const refreshLoginMethods = () => {
+    hasPinRegistration().then(setHasPin);
+    isBiometricEnabled().then(setHasBiometric);
+  };
+
   useEffect(() => {
-    if (drawerStatus === "open") {
-      hasPinRegistration().then(setHasPin);
-    }
+    if (drawerStatus === "open") refreshLoginMethods();
   }, [drawerStatus]);
 
   // Refreshed each time the drawer opens in client view, so the badges stay current
@@ -131,6 +144,18 @@ export default function CustomDrawerContent(props: any) {
   };
 
   const handlePinPress = () => {
+    if (!hasPin && hasBiometric) {
+      Alert.alert(
+        "PIN Login",
+        "Setting up a PIN will turn off biometric login on this device.",
+        [
+          { text: "Set Up PIN", onPress: openPinSetup },
+          { text: "Cancel", style: "cancel" },
+        ]
+      );
+      return;
+    }
+
     if (!hasPin) {
       openPinSetup();
       return;
@@ -141,6 +166,73 @@ export default function CustomDrawerContent(props: any) {
       { text: "Turn Off", style: "destructive", onPress: turnOffPin },
       { text: "Cancel", style: "cancel" },
     ]);
+  };
+
+  const turnOnBiometric = async () => {
+    if (!userData?.authToken) {
+      Alert.alert(
+        "Session expired",
+        "Please log in again, then turn on biometric login."
+      );
+      return;
+    }
+
+    const result = await enableBiometricLogin(userData.authToken);
+    refreshLoginMethods();
+    if (!result.success) {
+      Alert.alert("Biometric login is off", result.message);
+      return;
+    }
+    Alert.alert(
+      "Biometric login turned on",
+      "Next time, you can log in with your fingerprint or face on this device."
+    );
+  };
+
+  const turnOffBiometric = async () => {
+    if (!userData?.authToken) {
+      Alert.alert(
+        "Session expired",
+        "Please log in again, then turn off biometric login."
+      );
+      return;
+    }
+
+    const result = await disableBiometricLogin(userData.authToken);
+    if (!result.success) {
+      Alert.alert("Biometric login is still on", result.message);
+      return;
+    }
+    setHasBiometric(false);
+    Alert.alert(
+      "Biometric login turned off",
+      "You'll need your password to log in on this device."
+    );
+  };
+
+  const handleBiometricPress = () => {
+    if (hasBiometric) {
+      Alert.alert("Biometric Login", "Biometric login is on for this device.", [
+        { text: "Turn Off", style: "destructive", onPress: turnOffBiometric },
+        { text: "Cancel", style: "cancel" },
+      ]);
+      return;
+    }
+
+    // One quick-login method per device, so say so before replacing the PIN.
+    if (hasPin) {
+      Alert.alert(
+        "Biometric Login",
+        "Turning on biometric login will turn off PIN login on this device.",
+        [
+          { text: "Turn On", onPress: turnOnBiometric },
+          { text: "Cancel", style: "cancel" },
+        ]
+      );
+      return;
+    }
+
+    turnOnBiometric();
   };
 
   const sendResetEmail = async (email: string) => {
@@ -319,6 +411,11 @@ export default function CustomDrawerContent(props: any) {
             menu already offers; they don't belong in a client's account view. */}
         {!viewingClient && (
           <View style={styles.section}>
+            {(biometricAvailable || hasBiometric) &&
+              renderRow(
+                hasBiometric ? "Biometric login" : "Set up biometric login",
+                handleBiometricPress
+              )}
             {renderRow(hasPin ? "PIN login" : "Set up PIN login", handlePinPress)}
             {renderRow(
               sendingReset ? "Sending..." : "Reset password",

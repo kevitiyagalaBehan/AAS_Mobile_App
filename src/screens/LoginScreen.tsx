@@ -1,5 +1,6 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
+  ActivityIndicator,
   View,
   Text,
   TextInput,
@@ -11,8 +12,17 @@ import {
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { StackNavigationProp } from "@react-navigation/stack";
-import { FontAwesome } from "@expo/vector-icons";
-import { loginUser, requestPasswordReset } from "../utils/pimsApi";
+import { FontAwesome, Ionicons } from "@expo/vector-icons";
+import {
+  loginUser,
+  loginWithBiometric,
+  requestPasswordReset,
+} from "../utils/pimsApi";
+import {
+  clearBiometricRegistration,
+  isBiometricEnabled,
+  readBiometricToken,
+} from "../utils/biometricStorage";
 import { buildDeviceInfo } from "../utils/deviceInfo";
 import PracticeLogo from "../../components/PracticeLogo";
 import { RootStackParamList } from "../navigation/types";
@@ -21,9 +31,15 @@ import { RFPercentage } from "react-native-responsive-fontsize";
 import { useSession } from "../../hooks/useSession";
 import { colors } from "../theme/colors";
 
+// The biometric prompt opens by itself once per app launch. After a logout the user taps the
+// button instead, so logging out doesn't immediately ask for a fingerprint.
+let launchPromptShown = false;
+
 export default function LoginScreen() {
-  const { startSession } = useSession();
+  const { startSession, enterApp } = useSession();
   const { width, height } = useWindowDimensions();
+  const [biometricOn, setBiometricOn] = useState<boolean>(false);
+  const [biometricBusy, setBiometricBusy] = useState<boolean>(false);
   const [username, setUsername] = useState<string>("");
   const [password, setPassword] = useState<string>("");
   const [secureTextEntry, setSecureTextEntry] = useState<boolean>(true);
@@ -38,6 +54,70 @@ export default function LoginScreen() {
     return re.test(email);
   };
 
+  useEffect(() => {
+    isBiometricEnabled().then((enabled) => {
+      setBiometricOn(enabled);
+      if (enabled && !launchPromptShown) {
+        launchPromptShown = true;
+        handleBiometricLogin();
+      }
+    });
+  }, []);
+
+  const turnOffBiometricHere = (title: string, message: string) => {
+    setBiometricOn(false);
+    Alert.alert(title, message);
+  };
+
+  const handleBiometricLogin = async () => {
+    const read = await readBiometricToken();
+
+    switch (read.status) {
+      case "cancelled":
+        return;
+      case "lockout":
+        Alert.alert(
+          "Too many attempts",
+          "Biometrics is locked on this phone for now. Please log in with your password."
+        );
+        return;
+      case "invalidated":
+        turnOffBiometricHere(
+          "Biometric login turned off",
+          "The fingerprints or face on this phone have changed. Log in with your password, then turn biometric login on again."
+        );
+        return;
+      case "error":
+        Alert.alert(
+          "Biometric login failed",
+          "Please try again or log in with your password."
+        );
+        return;
+    }
+
+    setBiometricBusy(true);
+    try {
+      const deviceInfo = await buildDeviceInfo();
+      const result = await loginWithBiometric(read.token, deviceInfo);
+
+      switch (result.status) {
+        case "success":
+          await startSession(result.login, result.practice);
+          enterApp(result.login);
+          return;
+        case "disabled":
+          await clearBiometricRegistration();
+          turnOffBiometricHere("Biometric login turned off", result.message);
+          return;
+        case "error":
+          Alert.alert("Login Error", result.message);
+          return;
+      }
+    } finally {
+      setBiometricBusy(false);
+    }
+  };
+
   const handleLogin = async () => {
     try {
       const deviceInfo = await buildDeviceInfo();
@@ -47,9 +127,9 @@ export default function LoginScreen() {
 
       await startSession(result.login, result.practice);
 
-      // Users who already have a PIN only reach this screen if they forgot it or are a
-      // different person on a shared device, so offer (re)setup every time.
-      navigation.replace("PinSetup", { mode: "afterLogin" });
+      // Users who already have a quick-login method only reach this screen if they forgot
+      // it or are a different person on a shared device, so offer (re)setup every time.
+      navigation.replace("LoginMethodSetup");
     } catch (error: any) {
       Alert.alert("Login Error", error.message);
     }
@@ -146,6 +226,26 @@ export default function LoginScreen() {
         >
           <Text style={styles.loginButtonText}>Login</Text>
         </TouchableOpacity>
+
+        {biometricOn && (
+          <TouchableOpacity
+            style={styles.biometricButton}
+            onPress={handleBiometricLogin}
+            disabled={biometricBusy}
+            activeOpacity={0.8}
+          >
+            {biometricBusy ? (
+              <ActivityIndicator color={colors.primary} />
+            ) : (
+              <>
+                <Ionicons name="finger-print" size={22} color={colors.primary} />
+                <Text style={styles.biometricButtonText}>
+                  Log in with fingerprint or face
+                </Text>
+              </>
+            )}
+          </TouchableOpacity>
+        )}
 
         <TouchableOpacity
           onPress={() => setModalVisible(true)}
@@ -276,6 +376,23 @@ const getStyles = (width: number, height: number) =>
     },
     loginButtonText: {
       color: "#fff",
+      fontSize: RFPercentage(2),
+      fontWeight: "bold",
+    },
+    biometricButton: {
+      flexDirection: "row",
+      justifyContent: "center",
+      alignItems: "center",
+      gap: 8,
+      width: "100%",
+      padding: 14,
+      borderWidth: 1,
+      borderColor: colors.primary,
+      borderRadius: 10,
+      marginBottom: height * 0.02,
+    },
+    biometricButtonText: {
+      color: colors.primary,
       fontSize: RFPercentage(2),
       fontWeight: "bold",
     },

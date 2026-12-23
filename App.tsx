@@ -7,6 +7,7 @@ import { ESignProvider } from "./src/context/ESignContext";
 import LoginScreen from "./src/screens/LoginScreen";
 import PinLoginScreen from "./src/screens/PinLoginScreen";
 import PinSetupScreen from "./src/screens/PinSetupScreen";
+import LoginMethodSetupScreen from "./src/screens/LoginMethodSetupScreen";
 import PdfViewerScreen from "./src/screens/PdfViewerScreen";
 import ContributionCapDetailScreen from "./src/screens/ContributionCapDetailScreen";
 import MemberBalanceDetailScreen from "./src/screens/MemberBalanceDetailScreen";
@@ -78,6 +79,11 @@ function AppNavigator() {
         <Stack.Screen
           name="PinLogin"
           component={PinLoginScreen}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="LoginMethodSetup"
+          component={LoginMethodSetupScreen}
           options={{ headerShown: false }}
         />
         <Stack.Screen

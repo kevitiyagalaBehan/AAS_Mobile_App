@@ -24,6 +24,9 @@ export default {
         barStyle: "dark-content",
       },
       useNextNotificationsApi: true,
+      // Biometric login (expo-secure-store's BiometricPrompt). androidx.biometric also merges
+      // this in; declared here so it can't be lost.
+      permissions: ["android.permission.USE_BIOMETRIC"],
       package: "com.aas_mobile.AAS",
       googleServicesFile: "./google-services.json",
     },

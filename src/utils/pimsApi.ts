@@ -35,6 +35,9 @@ import {
   DeviceInfo,
   PracticeInfo,
   RevokePinResult,
+  RegisterBiometricResult,
+  BiometricLoginResult,
+  RevokeBiometricResult,
   ClientProfile,
   UserRole,
 } from "../navigation/types";
@@ -59,6 +62,8 @@ const REDACTED_KEYS = new Set([
   "auth_token",
   "device_token",
   "deviceToken",
+  "biometric_token",
+  "biometricToken",
   "pushToken",
 ]);
 
@@ -343,6 +348,113 @@ export const revokePin = async (
     return {
       success: false,
       message: "Couldn't turn off PIN login. Please check your connection and try again.",
+    };
+  }
+};
+
+
+export const registerBiometric = async (
+  authToken: string,
+  deviceInfo: DeviceInfo
+): Promise<RegisterBiometricResult> => {
+  try {
+    const { status, data } = await postMobileAuth(
+      "register-biometric",
+      { deviceInfo },
+      authToken
+    );
+
+    if (data?.success === true && data.biometric_token) {
+      return { success: true, biometricToken: data.biometric_token };
+    }
+
+    return {
+      success: false,
+      message:
+        data?.message ||
+        `Unable to turn on biometric login (error ${status}). Please try again.`,
+    };
+  } catch (error) {
+    console.error("Biometric registration failed:", error);
+    return {
+      success: false,
+      message: "Unable to turn on biometric login. Please check your connection.",
+    };
+  }
+};
+
+
+export const loginWithBiometric = async (
+  biometricToken: string,
+  deviceInfo: DeviceInfo
+): Promise<BiometricLoginResult> => {
+  try {
+    const { status, data } = await postMobileAuth("biometric-login", {
+      biometricToken,
+      deviceInfo,
+    });
+
+    if (data?.success === true) {
+      return {
+        status: "success",
+        login: parseLogin(data),
+        practice: parsePractice(data.practice),
+      };
+    }
+
+    if (data?.biometric_disabled === true) {
+      return {
+        status: "disabled",
+        message:
+          data.message ||
+          "Biometric login is no longer available on this device. Please log in with your password.",
+        code: data.biometric_disabled_code ?? null,
+      };
+    }
+
+    // Anything else (server error, bad reply) keeps the token, so the next try can still work.
+    return {
+      status: "error",
+      message:
+        data?.message || `Unable to log in (error ${status}). Please try again.`,
+    };
+  } catch (error) {
+    console.error("Biometric login failed:", error);
+    return {
+      status: "error",
+      message: "Unable to log in. Please check your connection.",
+    };
+  }
+};
+
+
+export const revokeBiometric = async (
+  authToken: string,
+  deviceId: string
+): Promise<RevokeBiometricResult> => {
+  try {
+    const { status, data } = await postMobileAuth(
+      "revoke-biometric",
+      { deviceId },
+      authToken
+    );
+
+    if (data?.success === true) {
+      return { success: true };
+    }
+
+    return {
+      success: false,
+      message:
+        data?.message ||
+        `Couldn't turn off biometric login (error ${status}). Please try again.`,
+    };
+  } catch (error) {
+    console.error("Biometric revoke failed:", error);
+    return {
+      success: false,
+      message:
+        "Couldn't turn off biometric login. Please check your connection and try again.",
     };
   }
 };

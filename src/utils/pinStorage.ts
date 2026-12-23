@@ -1,5 +1,6 @@
 import * as SecureStore from "expo-secure-store";
 import * as Crypto from "expo-crypto";
+import { isBiometricEnabled } from "./biometricStorage";
 
 // Stored in the iOS Keychain / Android Keystore. AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY
 // keeps the values out of backups so the PIN registration can't move to another device.
@@ -74,8 +75,12 @@ export const clearPinRegistration = async () => {
   }
 };
 
-export const getLoginRoute = async (): Promise<"Login" | "PinLogin"> =>
-  (await hasPinRegistration()) ? "PinLogin" : "Login";
+// Biometric login runs from the password screen, so a device with biometrics on opens there;
+// the prompt appears over it and cancelling leaves the user on the password form.
+export const getLoginRoute = async (): Promise<"Login" | "PinLogin"> => {
+  if (await isBiometricEnabled()) return "Login";
+  return (await hasPinRegistration()) ? "PinLogin" : "Login";
+};
 
 // Rejects PINs that are trivially guessable: all one digit (1111), a repeated pair (1212),
 // or a straight run (1234 / 4321).
