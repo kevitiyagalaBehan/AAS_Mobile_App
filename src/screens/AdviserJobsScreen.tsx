@@ -44,6 +44,11 @@ const yearsIn = (jobs: AdviserJob[]) => {
   return recentFinancialYears([...byId.values()]);
 };
 
+// Jobs still to finish: at the Outstanding stage (OS, going by the status label the
+// server sends) or at any other stage without a completed date
+const isOutstanding = (job: AdviserJob) =>
+  job.jobStatus?.label?.trim().toLowerCase() === "outstanding" || !job.completedDate;
+
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 // The practice's jobs on the adviser's Jobs tab, or one account's jobs (route
@@ -60,7 +65,7 @@ export default function AdviserJobsScreen({ navigation, route }: Props) {
   // null lists every year
   const [financialYearId, setFinancialYearId] = useState<number | null>(null);
   const [years, setYears] = useState<AdviserFinancialYear[]>([]);
-  const [overdueOnly, setOverdueOnly] = useState(false);
+  const [outstandingOnly, setOutstandingOnly] = useState(false);
   const [loadingYear, setLoadingYear] = useState(false);
   // Drops a slower answer for a year that is no longer selected
   const latestRequest = useRef(0);
@@ -96,8 +101,8 @@ export default function AdviserJobsScreen({ navigation, route }: Props) {
   );
 
   const jobs = useMemo(() => sortJobs(data?.items ?? []), [data]);
-  const overdueCount = jobs.filter((j) => j.isOverdue).length;
-  const shown = overdueOnly ? jobs.filter((j) => j.isOverdue) : jobs;
+  const outstandingCount = jobs.filter(isOutstanding).length;
+  const shown = outstandingOnly ? jobs.filter(isOutstanding) : jobs;
   const yearLabel =
     financialYearId == null
       ? null
@@ -113,7 +118,7 @@ export default function AdviserJobsScreen({ navigation, route }: Props) {
         jobTitle(item),
         item.accountName,
         item.jobStatus?.label,
-        item.isOverdue ? "overdue" : null,
+        item.isOverdue ? "outstanding" : null,
       ]
         .filter(Boolean)
         .join(", ")}
@@ -147,7 +152,7 @@ export default function AdviserJobsScreen({ navigation, route }: Props) {
             <Text style={[styles.value, item.isOverdue && styles.overdue]}>
               {formatDay(item.dueDate)}
             </Text>
-            {item.isOverdue && <Text style={styles.overdueNote}>Overdue</Text>}
+            {item.isOverdue && <Text style={styles.overdueNote}>Outstanding</Text>}
           </View>
         )}
         <View style={styles.column}>
@@ -184,7 +189,7 @@ export default function AdviserJobsScreen({ navigation, route }: Props) {
     <Text style={[styles.placeholder, styles.placeholderText]}>
       {error && !data
         ? "Couldn't load jobs."
-        : `No ${overdueOnly ? "overdue " : ""}jobs${yearLabel ? ` for ${yearLabel}` : ""}.`}
+        : `No ${outstandingOnly ? "outstanding " : ""}jobs${yearLabel ? ` for ${yearLabel}` : ""}.`}
     </Text>
   );
 
@@ -225,15 +230,15 @@ export default function AdviserJobsScreen({ navigation, route }: Props) {
           })}
           <View style={styles.filterDivider} />
           <TouchableOpacity
-            style={[styles.chip, overdueOnly && styles.overdueChipSelected]}
-            onPress={() => setOverdueOnly((v) => !v)}
+            style={[styles.chip, outstandingOnly && styles.overdueChipSelected]}
+            onPress={() => setOutstandingOnly((v) => !v)}
             activeOpacity={0.7}
             accessibilityRole="switch"
-            accessibilityState={{ checked: overdueOnly }}
-            accessibilityLabel={`Overdue only, ${overdueCount}`}
+            accessibilityState={{ checked: outstandingOnly }}
+            accessibilityLabel={`Outstanding only, ${outstandingCount}`}
           >
-            <Text style={[styles.chipText, overdueOnly && styles.chipTextSelected]}>
-              Overdue{data ? ` (${overdueCount})` : ""}
+            <Text style={[styles.chipText, outstandingOnly && styles.chipTextSelected]}>
+              Outstanding{data ? ` (${outstandingCount})` : ""}
             </Text>
           </TouchableOpacity>
         </View>

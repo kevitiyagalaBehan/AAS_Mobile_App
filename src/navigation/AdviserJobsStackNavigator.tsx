@@ -52,7 +52,7 @@ export default function AdviserJobsStackNavigator() {
   return <JobsStack />;
 }
 
-// The Jobs tab of a client account an adviser has opened. Keyed on the account so
+// The Jobs tab of a client account, for the client or an adviser viewing it. Keyed on the account so
 // switching accounts in a Family Group starts again from that account's list.
 export function ClientJobsStackNavigator() {
   const { userData } = useAuth();

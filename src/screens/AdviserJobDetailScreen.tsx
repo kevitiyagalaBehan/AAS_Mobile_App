@@ -54,13 +54,15 @@ export default function AdviserJobDetailScreen({ route, navigation }: Props) {
     load();
   }, [load]);
 
-  // "View portfolio" sits in the header, top right. The adviser layout stays
-  // underneath the client view, so coming back lands on this job again. Not shown
-  // from a client's own Jobs tab, where the adviser is already in that account.
+  // "View portfolio" sits in the header, top right, on the adviser's own Jobs tab.
+  // The adviser layout stays underneath the client view, so coming back lands on
+  // this job again. Not shown from an account's Jobs tab, where the adviser or the
+  // client is already in that account.
+  const canViewPortfolio = userData?.userRole === "Adviser" && !viewingClient;
   useLayoutEffect(() => {
     navigation.setOptions({
       headerRight: () =>
-        job && !viewingClient ? (
+        job && canViewPortfolio ? (
           <TouchableOpacity
             onPress={() =>
               openClient({
@@ -81,7 +83,7 @@ export default function AdviserJobDetailScreen({ route, navigation }: Props) {
     });
     // styles is left out: it's rebuilt every render and would set the options in a loop
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [navigation, job, openClient, viewingClient]);
+  }, [navigation, job, openClient, canViewPortfolio]);
 
   if (!job) {
     return (
@@ -111,7 +113,7 @@ export default function AdviserJobDetailScreen({ route, navigation }: Props) {
     { label: "Start date", value: formatDay(job.startDate) },
     {
       label: "Due date",
-      value: `${formatDay(job.dueDate)}${job.isOverdue ? " · Overdue" : ""}`,
+      value: `${formatDay(job.dueDate)}${job.isOverdue ? " · Outstanding" : ""}`,
       overdue: job.isOverdue,
     },
     ...(job.completedDate
@@ -148,7 +150,7 @@ export default function AdviserJobDetailScreen({ route, navigation }: Props) {
                 <Text
                   style={[styles.chipText, job.isOverdue ? styles.overdueChipText : styles.dueChipText]}
                 >
-                  {job.isOverdue ? "Overdue" : "Due"} {formatDay(job.dueDate)}
+                  {job.isOverdue ? "Outstanding" : "Due"} {formatDay(job.dueDate)}
                 </Text>
               </View>
             )

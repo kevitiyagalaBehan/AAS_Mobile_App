@@ -12,7 +12,6 @@ import { useWindowDimensions, View, Text } from "react-native";
 import { useESign } from "../context/ESignContext";
 import { useHasSuperData } from "../../hooks/useHasSuperData";
 import { colors } from "../theme/colors";
-import { useAuth } from "../context/AuthContext";
 import { ClientJobsStackNavigator } from "./AdviserJobsStackNavigator";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -21,10 +20,9 @@ const Tab = createBottomTabNavigator<BottomTabParamListOther>();
 export default function BottomTabOther() {
   const { toBeSignedCount } = useESign();
   const hasSuper = useHasSuperData();
-  // An adviser viewing this account gets Jobs, and Members moves to where Documents
-  // was. Documents stays routable for the side menu's Documents item.
-  const { viewingClient } = useAuth();
-  const hideDocumentsTab = !!viewingClient && hasSuper;
+  // Members takes Documents' place on the bar when the account has members.
+  // Documents stays routable for the side menu's Documents item.
+  const hideDocumentsTab = hasSuper;
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const tabBarStyle = {
@@ -64,20 +62,18 @@ export default function BottomTabOther() {
           ),
         }}
       />
-      {/* Advisers get the account's jobs here, before Members */}
-      {!!viewingClient && (
-        <Tab.Screen
-          name="Jobs"
-          component={ClientJobsStackNavigator}
-          options={{
-            headerShown: false,
-            tabBarLabel: "Jobs",
-            tabBarIcon: ({ color, size }) => (
-              <Ionicons name="briefcase" size={size} color={color} />
-            ),
-          }}
-        />
-      )}
+      {/* The account's jobs, for clients and for an adviser viewing the account */}
+      <Tab.Screen
+        name="Jobs"
+        component={ClientJobsStackNavigator}
+        options={{
+          headerShown: false,
+          tabBarLabel: "Jobs",
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="briefcase" size={size} color={color} />
+          ),
+        }}
+      />
       {/* Only for accounts with super/pension members; Family Group accounts use BottomTabFamily */}
       {hasSuper && (
         <Tab.Screen

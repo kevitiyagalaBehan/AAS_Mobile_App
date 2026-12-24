@@ -58,7 +58,7 @@ export type BottomTabParamListOther = {
   HomeOther: { authToken: string; accountId: string };
   Portfolio: undefined;
   Super: undefined;
-  // In place of Super when an adviser has opened the account
+  // The account's jobs
   Jobs: undefined;
   Documents: undefined;
   ESigning: { authToken: string; accountId: string };
@@ -67,7 +67,7 @@ export type BottomTabParamListOther = {
 export type BottomTabParamListFamily = {
   HomeFamily: { authToken: string; accountId: string };
   Portfolio: undefined;
-  // Only when an adviser has opened the account
+  // The account's jobs
   Jobs: undefined;
   ESigning: { authToken: string; accountId: string };
 };

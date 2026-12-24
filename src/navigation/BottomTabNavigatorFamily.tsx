@@ -10,15 +10,12 @@ import { RFPercentage } from "react-native-responsive-fontsize";
 import { useWindowDimensions, View, Text } from "react-native";
 import { useESign } from "../context/ESignContext";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useAuth } from "../context/AuthContext";
 import { ClientJobsStackNavigator } from "./AdviserJobsStackNavigator";
 
 const Tab = createBottomTabNavigator<BottomTabParamListFamily>();
 
 export default function BottomTabFamily() {
   const { toBeSignedCount } = useESign();
-  // Only an adviser viewing this account gets the Jobs tab
-  const { viewingClient } = useAuth();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const tabBarStyle = {
@@ -58,19 +55,17 @@ export default function BottomTabFamily() {
           ),
         }}
       />
-      {!!viewingClient && (
-        <Tab.Screen
-          name="Jobs"
-          component={ClientJobsStackNavigator}
-          options={{
-            headerShown: false,
-            tabBarLabel: "Jobs",
-            tabBarIcon: ({ color, size }) => (
-              <Ionicons name="briefcase" size={size} color={color} />
-            ),
-          }}
-        />
-      )}
+      <Tab.Screen
+        name="Jobs"
+        component={ClientJobsStackNavigator}
+        options={{
+          headerShown: false,
+          tabBarLabel: "Jobs",
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="briefcase" size={size} color={color} />
+          ),
+        }}
+      />
       <Tab.Screen
         name="ESigning"
         component={ESigningScreen}
