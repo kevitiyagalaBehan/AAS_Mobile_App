@@ -21,8 +21,10 @@ const Tab = createBottomTabNavigator<BottomTabParamListOther>();
 export default function BottomTabOther() {
   const { toBeSignedCount } = useESign();
   const hasSuper = useHasSuperData();
-  // An adviser viewing this account gets Jobs in place of Members
+  // An adviser viewing this account gets Jobs, and Members moves to where Documents
+  // was. Documents stays routable for the side menu's Documents item.
   const { viewingClient } = useAuth();
+  const hideDocumentsTab = !!viewingClient && hasSuper;
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const tabBarStyle = {
@@ -62,7 +64,7 @@ export default function BottomTabOther() {
           ),
         }}
       />
-      {/* Advisers get the account's jobs here instead of Members */}
+      {/* Advisers get the account's jobs here, before Members */}
       {!!viewingClient && (
         <Tab.Screen
           name="Jobs"
@@ -77,7 +79,7 @@ export default function BottomTabOther() {
         />
       )}
       {/* Only for accounts with super/pension members; Family Group accounts use BottomTabFamily */}
-      {!viewingClient && hasSuper && (
+      {hasSuper && (
         <Tab.Screen
           name="Super"
           component={SuperScreen}
@@ -96,6 +98,11 @@ export default function BottomTabOther() {
         component={DocumentScreen}
         options={{
           headerShown: false,
+          // Off the tab bar when Members takes its place; opened from the side menu
+          ...(hideDocumentsTab && {
+            tabBarButton: () => null,
+            tabBarItemStyle: { display: "none" },
+          }),
           tabBarLabel: "Documents",
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="document-text" size={size} color={color} />

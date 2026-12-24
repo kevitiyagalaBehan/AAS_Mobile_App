@@ -22,7 +22,7 @@ const MENU_ITEMS: DrawerMenuItem[] = [
 
 // What an adviser sees after opening a client account
 const ADVISER_MENU_ITEMS: DrawerMenuItem[] = [
-  { label: "Member details", icon: "person-circle", screen: "PersonalDetails" },
+  { label: "Personal details", icon: "person-circle", screen: "PersonalDetails" },
   { label: "Fund details", icon: "list-circle", screen: "Details" },
   { label: "Bank account", icon: "card", screen: "Transactions" },
   { label: "Documents", icon: "documents", screen: "MainTabs", tab: "Documents" },
