@@ -24,6 +24,7 @@ export default function DocumentScreen() {
           }
           contentContainerStyle={{ paddingBottom: height * 0.03 }}
           showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
         >
           <ScreenTitle title="Documents" />
           <View style={styles.bodySection}>

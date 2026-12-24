@@ -1,7 +1,8 @@
-import React, { ComponentProps, useEffect, useState } from "react";
+import React, { ComponentProps, useEffect, useMemo, useState } from "react";
 import {
   View,
   Text,
+  TextInput,
   StyleSheet,
   TouchableOpacity,
   ScrollView,
@@ -75,6 +76,7 @@ export default function Document({ refreshTrigger }: { refreshTrigger: number })
   const [documentsError, setDocumentsError] = useState<string | null>(null);
   const [openingKey, setOpeningKey] = useState<string | null>(null);
   const [selectedItem, setSelectedItem] = useState<Documents | null>(null);
+  const [searchText, setSearchText] = useState("");
 
   const currentPath = rootPath ? [rootPath, ...folderStack].join("/") : "";
 
@@ -82,7 +84,23 @@ export default function Document({ refreshTrigger }: { refreshTrigger: number })
   useEffect(() => {
     setRootPath("");
     setFolderStack([]);
+    setSearchText("");
   }, [userData?.accountId]);
+
+  // Every word typed must appear in the document's name or folder, in any order
+  const searchWords = searchText.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const shownDocuments = useMemo(
+    () =>
+      searchWords.length === 0
+        ? documents
+        : documents.filter((d) => {
+            const text = `${d.name ?? ""} ${d.folder ?? ""}`.toLowerCase();
+            return searchWords.every((w) => text.includes(w));
+          }),
+    // searchWords is rebuilt every render; searchText is what changes it
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [documents, searchText]
+  );
 
   // Pull-to-refresh retries this only while the root hasn't loaded
   useEffect(() => {
@@ -319,15 +337,44 @@ export default function Document({ refreshTrigger }: { refreshTrigger: number })
       </Card>
     );
 
+  const renderSearch = () => (
+    <View style={styles.searchBox}>
+      <Ionicons name="search" size={18} color="#6B7280" />
+      <TextInput
+        style={styles.searchInput}
+        value={searchText}
+        onChangeText={setSearchText}
+        placeholder="Search documents"
+        placeholderTextColor="#9CA3AF"
+        autoCorrect={false}
+        autoCapitalize="none"
+        returnKeyType="search"
+        accessibilityLabel="Search documents"
+      />
+      {searchText !== "" && (
+        <TouchableOpacity
+          onPress={() => setSearchText("")}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel="Clear search"
+        >
+          <Ionicons name="close-circle" size={18} color="#9CA3AF" />
+        </TouchableOpacity>
+      )}
+    </View>
+  );
+
   const renderDocuments = () =>
     renderState(
       documentsLoading,
       documentsError,
-      documents.length === 0,
-      "No documents yet."
+      shownDocuments.length === 0,
+      searchWords.length > 0
+        ? `No documents match "${searchText.trim()}".`
+        : "No documents yet."
     ) ?? (
       <Card style={styles.listCard}>
-        {documents.map((item, idx) => {
+        {shownDocuments.map((item, idx) => {
           const key = `doc-${item.id}`;
           return (
             <View key={item.id} style={[styles.row, idx > 0 && styles.rowDivider]}>
@@ -403,10 +450,15 @@ export default function Document({ refreshTrigger }: { refreshTrigger: number })
         </>
       ) : (
         <>
+          {/* Only once there is something to search */}
           {!documentsLoading && !documentsError && documents.length > 0 && (
-            <Text style={styles.countText}>
-              {documents.length} {documents.length === 1 ? "document" : "documents"}
-            </Text>
+            <>
+              {renderSearch()}
+              <Text style={styles.countText}>
+                {searchWords.length > 0 ? `${shownDocuments.length} of ` : ""}
+                {documents.length} {documents.length === 1 ? "document" : "documents"}
+              </Text>
+            </>
           )}
           {renderDocuments()}
         </>
@@ -505,6 +557,23 @@ const getStyles = (height: number) =>
     crumbCurrent: {
       color: colors.primary,
       fontWeight: "bold",
+    },
+    searchBox: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      backgroundColor: "#fff",
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: "#D9DEE7",
+      paddingHorizontal: 12,
+      marginTop: 14,
+    },
+    searchInput: {
+      flex: 1,
+      paddingVertical: 10,
+      fontSize: RFPercentage(2),
+      color: colors.primary,
     },
     countText: {
       fontSize: RFPercentage(1.8),
